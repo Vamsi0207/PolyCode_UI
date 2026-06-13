@@ -1,0 +1,539 @@
+import {
+    useEffect,
+    useState
+} from "react";
+
+import axios from "axios";
+
+import {
+    useParams,
+    useNavigate
+} from "react-router-dom";
+
+import Editor from "@monaco-editor/react";
+
+function ProblemDetails() {
+
+    // =========================
+    // ROUTER
+    // =========================
+
+    const { id } = useParams();
+
+    const navigate = useNavigate();
+
+    // =========================
+    // STATE
+    // =========================
+
+    const [problem, setProblem] =
+        useState(null);
+
+    const [loading, setLoading] =
+        useState(true);
+
+    const [code, setCode] =
+        useState(`import java.util.*;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        
+
+    }
+}`);
+
+    const [result, setResult] =
+        useState("");
+
+    const [submitting, setSubmitting] =
+        useState(false);
+
+    const [customInput, setCustomInput] =
+        useState("");
+
+    const [runResult, setRunResult] =
+        useState("");
+
+    const [running, setRunning] =
+        useState(false);
+
+    const [showCustomInput, setShowCustomInput] =
+        useState(false);
+
+    // =========================
+    // AUTH CHECK
+    // =========================
+
+    useEffect(() => {
+
+        const token =
+            localStorage.getItem("token");
+
+        if(!token) {
+
+            navigate("/login");
+
+            return;
+        }
+
+        fetchProblem();
+
+    }, []);
+
+    // =========================
+    // FETCH PROBLEM
+    // =========================
+
+    const fetchProblem = async () => {
+
+        try {
+
+            const response =
+                await axios.get(
+                    `http://localhost:8080/api/problems/${id}`,
+                    {
+                        headers: {
+                            Authorization:
+                                `Bearer ${localStorage.getItem("token")}`
+                        }
+                    }
+                );
+
+            setProblem(response.data);
+
+        }
+
+        catch(error) {
+
+            console.log(error);
+        }
+
+        finally {
+
+            setLoading(false);
+        }
+    };
+
+    // =========================
+    // SUBMIT CODE
+    // =========================
+
+    const handleSubmit = async () => {
+
+        try {
+
+            setSubmitting(true);
+
+            setResult("");
+
+            const response =
+                await axios.post(
+                    "http://localhost:8080/api/submissions",
+                    {
+                        userId: 1,
+                        problemId: id,
+                        language: "JAVA",
+                        code: code
+                    },
+                    {
+                        headers: {
+                            Authorization:
+                                `Bearer ${localStorage.getItem("token")}`
+                        }
+                    }
+                );
+
+            setResult(response.data);
+
+        }
+
+        catch(error) {
+
+            console.log(error);
+
+            setResult(
+                "Submission Failed"
+            );
+        }
+
+        finally {
+
+            setSubmitting(false);
+        }
+    };
+
+    // =========================
+    // RUN CODE
+    // =========================
+
+    const handleRunCode = async () => {
+
+        try {
+
+            setRunning(true);
+
+            setRunResult("");
+
+            const response =
+                await axios.post(
+                    "http://localhost:8080/api/run",
+                    {
+                        code: code,
+                        input: customInput
+                    },
+                    {
+                        headers: {
+                            Authorization:
+                                `Bearer ${localStorage.getItem("token")}`
+                        }
+                    }
+                );
+
+            setRunResult(response.data);
+
+        }
+
+        catch(error) {
+
+            console.log(error);
+
+            setRunResult(
+                "Run Failed"
+            );
+        }
+
+        finally {
+
+            setRunning(false);
+        }
+    };
+
+    // =========================
+    // LOADING
+    // =========================
+
+    if(loading) {
+
+        return (
+
+            <div className="min-h-screen bg-black text-white flex items-center justify-center text-3xl">
+
+                Loading Problem...
+
+            </div>
+        );
+    }
+
+    // =========================
+    // MAIN UI
+    // =========================
+
+    return (
+
+        <div className="min-h-screen bg-black text-white">
+
+            {/* TOP BAR */}
+
+            <div className="flex items-center justify-between p-6 border-b border-zinc-800">
+
+                <button
+                    onClick={() => navigate("/problems")}
+                    className="bg-zinc-800 hover:bg-zinc-700 px-4 py-2 rounded-lg transition"
+                >
+
+                    Back
+
+                </button>
+
+                <h1 className="text-3xl font-bold">
+
+                    PolyCode
+
+                </h1>
+
+                <div className="flex gap-4">
+
+                    <button
+                        onClick={() =>
+                            setShowCustomInput(
+                                !showCustomInput
+                            )
+                        }
+                        className="bg-zinc-700 hover:bg-zinc-600 px-5 py-2 rounded-lg font-semibold transition"
+                    >
+
+                        {
+                            showCustomInput
+                            ? "Hide Input"
+                            : "Custom Input"
+                        }
+
+                    </button>
+
+                    <button
+                        onClick={handleRunCode}
+                        disabled={running}
+                        className="bg-green-600 hover:bg-green-700 px-5 py-2 rounded-lg font-semibold transition"
+                    >
+
+                        {
+                            running
+                            ? "Running..."
+                            : "Run Code"
+                        }
+
+                    </button>
+
+                    <button
+                        onClick={handleSubmit}
+                        disabled={submitting}
+                        className="bg-blue-600 hover:bg-blue-700 px-5 py-2 rounded-lg font-semibold transition"
+                    >
+
+                        {
+                            submitting
+                            ? "Submitting..."
+                            : "Submit"
+                        }
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            {/* MAIN CONTENT */}
+
+            <div className="grid grid-cols-2 min-h-[calc(100vh-80px)] bg-black">
+
+                {/* LEFT PANEL */}
+
+                <div className="overflow-y-auto border-r border-zinc-800 p-8 bg-black min-h-full">
+
+                    <h1 className="text-4xl font-bold">
+
+                        {problem.title}
+
+                    </h1>
+
+                    {/* DIFFICULTY */}
+
+                    <div className="mt-5">
+
+                        <span
+                            className={`
+                                px-4 py-2 rounded-lg text-sm font-semibold
+
+                                ${
+                                    problem.difficulty === "EASY"
+                                    ? "bg-green-600"
+
+                                    : problem.difficulty === "MEDIUM"
+                                    ? "bg-yellow-600"
+
+                                    : "bg-red-600"
+                                }
+                            `}
+                        >
+
+                            {problem.difficulty}
+
+                        </span>
+
+                    </div>
+
+                    {/* DESCRIPTION */}
+
+                    <div className="mt-10">
+
+                        <h2 className="text-2xl font-bold mb-4">
+
+                            Description
+
+                        </h2>
+
+                        <p className="text-gray-300 leading-8">
+
+                            {problem.description}
+
+                        </p>
+
+                    </div>
+
+                    {/* CONSTRAINTS */}
+
+                    <div className="mt-10">
+
+                        <h2 className="text-2xl font-bold mb-4">
+
+                            Constraints
+
+                        </h2>
+
+                        <p className="text-gray-300 whitespace-pre-line">
+
+                            {problem.constraints}
+
+                        </p>
+
+                    </div>
+
+                    {/* EXAMPLES */}
+
+                    <div className="mt-10">
+
+                        <h2 className="text-2xl font-bold mb-4">
+
+                            Examples
+
+                        </h2>
+
+                        <div className="bg-zinc-900 p-5 rounded-xl border border-zinc-800">
+
+                            <p className="text-gray-300 whitespace-pre-line">
+
+                                {problem.examples}
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {/* RIGHT PANEL */}
+
+                <div className="flex flex-col">
+
+                    {/* EDITOR HEADER */}
+
+                    <div className="flex items-center justify-between p-4 border-b border-zinc-800 bg-zinc-900">
+
+                        <h2 className="text-xl font-semibold">
+
+                            Java Editor
+
+                        </h2>
+
+                        <span className="text-gray-400 text-sm">
+
+                            Language: Java
+
+                        </span>
+
+                    </div>
+
+                    {/* EDITOR */}
+
+                    <div className="flex-1">
+
+                        <Editor
+                            height="100%"
+                            defaultLanguage="java"
+                            theme="vs-dark"
+                            value={code}
+                            onChange={(value) =>
+                                setCode(value)
+                            }
+                            options={{
+                                fontSize: 16,
+                                minimap: {
+                                    enabled: false
+                                },
+                                scrollBeyondLastLine: false,
+                                automaticLayout: true
+                            }}
+                        />
+
+                    </div>
+
+                    {/* CUSTOM INPUT */}
+
+                    {
+                        showCustomInput && (
+
+                            <div className="bg-zinc-900 border-t border-zinc-800 p-4">
+
+                                <h2 className="text-lg font-bold mb-3">
+
+                                    Custom Input
+
+                                </h2>
+
+                                <textarea
+                                    value={customInput}
+                                    onChange={(e) =>
+                                        setCustomInput(e.target.value)
+                                    }
+                                    placeholder="Enter custom input..."
+                                    className="w-full h-28 bg-black border border-zinc-700 rounded-lg p-3 text-white outline-none resize-none"
+                                />
+
+                            </div>
+                        )
+                    }
+
+                    {/* OUTPUT PANEL */}
+
+                    <div className="h-72 bg-zinc-950 border-t border-zinc-800 p-4 overflow-y-auto">
+
+                        <h2 className="text-xl font-bold mb-4">
+
+                            Console Output
+
+                        </h2>
+
+                        <div className="space-y-5">
+
+                            {/* RUN RESULT */}
+
+                            <div>
+
+                                <h3 className="text-green-400 font-semibold mb-2">
+
+                                    Run Result
+
+                                </h3>
+
+                                <pre className="bg-black p-3 rounded-lg text-white whitespace-pre-wrap">
+
+                                    {runResult || "No Run Yet"}
+
+                                </pre>
+
+                            </div>
+
+                            {/* SUBMISSION RESULT */}
+
+                            <div>
+
+                                <h3 className="text-blue-400 font-semibold mb-2">
+
+                                    Submission Result
+
+                                </h3>
+
+                                <pre className="bg-black p-3 rounded-lg text-white whitespace-pre-wrap">
+
+                                    {result || "No Submission Yet"}
+
+                                </pre>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    );
+}
+
+export default ProblemDetails;
