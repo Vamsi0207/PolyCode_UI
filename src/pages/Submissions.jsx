@@ -49,7 +49,7 @@ function Submissions() {
 
             const response =
                 await axios.get(
-                    "http://localhost:8080/api/submissions/user/1",
+    "http://localhost:8080/api/submissions/me",
                     {
                         headers: {
                             Authorization:

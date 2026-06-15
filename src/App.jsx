@@ -19,6 +19,8 @@ import GenerateProblem from "./pages/GenerateProblem";
 
 import VerifyAccount from "./pages/VerifyAccount";
 
+import Dashboard from "./pages/Dashboard";
+
 function App() {
 
   return (
@@ -63,6 +65,11 @@ function App() {
     path="/verify"
     element={<VerifyAccount />}
   />
+
+  <Route
+    path="/dashboard"
+    element={<Dashboard />}
+/>
     </Routes>
   )
 }

@@ -50,17 +50,15 @@ public class Main {
     const [submitting, setSubmitting] =
         useState(false);
 
-    const [customInput, setCustomInput] =
-        useState("");
-
     const [runResult, setRunResult] =
         useState("");
 
     const [running, setRunning] =
         useState(false);
 
-    const [showCustomInput, setShowCustomInput] =
-        useState(false);
+    const [error, setError] =
+        useState("");
+
 
     // =========================
     // AUTH CHECK
@@ -80,6 +78,7 @@ public class Main {
 
         fetchProblem();
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // =========================
@@ -89,6 +88,7 @@ public class Main {
     const fetchProblem = async () => {
 
         try {
+            setError("");
 
             const response =
                 await axios.get(
@@ -108,6 +108,11 @@ public class Main {
         catch(error) {
 
             console.log(error);
+
+            setError(
+                error.response?.data ||
+                "Failed to load problem"
+            );
         }
 
         finally {
@@ -132,8 +137,10 @@ public class Main {
                 await axios.post(
                     "http://localhost:8080/api/submissions",
                     {
-                        userId: 1,
-                        problemId: id,
+                        userId: Number(
+                            localStorage.getItem("userId")
+                        ),
+                        problemId: Number(id),
                         language: "JAVA",
                         code: code
                     },
@@ -154,6 +161,8 @@ public class Main {
             console.log(error);
 
             setResult(
+                error.response?.data ||
+                error.message ||
                 "Submission Failed"
             );
         }
@@ -180,8 +189,8 @@ public class Main {
                 await axios.post(
                     "http://localhost:8080/api/run",
                     {
-                        code: code,
-                        input: customInput
+                        problemId: Number(id),
+                        code: code
                     },
                     {
                         headers: {
@@ -200,6 +209,8 @@ public class Main {
             console.log(error);
 
             setRunResult(
+                error.response?.data ||
+                error.message ||
                 "Run Failed"
             );
         }
@@ -208,6 +219,51 @@ public class Main {
 
             setRunning(false);
         }
+    };
+
+    // =========================
+    // FORMATTERS
+    // =========================
+
+    const formattedDescription =
+        problem?.description
+            ?.replace(/\.\s+/g, ".\n\n")
+            ?.trim();
+
+    const formattedConstraints =
+        problem?.constraints
+            ?.replace(/,\s*/g, "\n")
+            ?.replace(/;\s*/g, "\n")
+            ?.trim();
+
+    const formattedExamples =
+        problem?.examples
+            ?.replace(/\r/g, "")
+            ?.replace(/\n{3,}/g, "\n\n")
+            ?.trim();
+
+    const exampleBlocks =
+        formattedExamples
+            ?.split(/(?=Example \d+)/)
+            ?.filter(
+                example => example.trim()
+            );
+
+    // =========================
+    // HELPERS
+    // =========================
+
+    const getStatusColor = (text) => {
+        if (!text) return "text-white";
+        const lower = text.toLowerCase();
+        
+        if (lower.includes("wrong answer") || lower.includes("fail") || lower.includes("error") || lower.includes("exceeded")) {
+            return "text-red-400";
+        }
+        if (lower.includes("accepted") || lower.includes("correct") || lower.includes("pass")) {
+            return "text-green-400";
+        }
+        return "text-white";
     };
 
     // =========================
@@ -222,6 +278,18 @@ public class Main {
 
                 Loading Problem...
 
+            </div>
+        );
+    }
+
+    if(!problem) {
+
+        return (
+    
+            <div className="min-h-screen bg-black text-white flex items-center justify-center">
+    
+                Failed To Load Problem
+    
             </div>
         );
     }
@@ -255,27 +323,19 @@ public class Main {
 
                 <div className="flex gap-4">
 
-                    <button
-                        onClick={() =>
-                            setShowCustomInput(
-                                !showCustomInput
-                            )
-                        }
-                        className="bg-zinc-700 hover:bg-zinc-600 px-5 py-2 rounded-lg font-semibold transition"
-                    >
-
-                        {
-                            showCustomInput
-                            ? "Hide Input"
-                            : "Custom Input"
-                        }
-
-                    </button>
+                    
 
                     <button
                         onClick={handleRunCode}
-                        disabled={running}
-                        className="bg-green-600 hover:bg-green-700 px-5 py-2 rounded-lg font-semibold transition"
+                        disabled={running || submitting}
+                        className={`
+                            px-5 py-2 rounded-lg font-semibold transition
+                            ${
+                                running || submitting
+                                ? "bg-green-800 cursor-not-allowed"
+                                : "bg-green-600 hover:bg-green-700"
+                            }
+                        `}
                     >
 
                         {
@@ -288,8 +348,15 @@ public class Main {
 
                     <button
                         onClick={handleSubmit}
-                        disabled={submitting}
-                        className="bg-blue-600 hover:bg-blue-700 px-5 py-2 rounded-lg font-semibold transition"
+                        disabled={submitting || running}
+                        className={`
+                            px-5 py-2 rounded-lg font-semibold transition
+                            ${
+                                submitting || running
+                                ? "bg-blue-800 cursor-not-allowed"
+                                : "bg-blue-600 hover:bg-blue-700"
+                            }
+                        `}
                     >
 
                         {
@@ -306,17 +373,28 @@ public class Main {
 
             {/* MAIN CONTENT */}
 
-            <div className="grid grid-cols-2 min-h-[calc(100vh-80px)] bg-black">
+           <div className="grid grid-cols-[45%_55%] min-h-[calc(100vh-80px)] bg-black">
 
                 {/* LEFT PANEL */}
 
-                <div className="overflow-y-auto border-r border-zinc-800 p-8 bg-black min-h-full">
+                <div className="overflow-y-auto border-r border-zinc-800 p-8 bg-black h-[calc(100vh-80px)]">
 
                     <h1 className="text-4xl font-bold">
 
                         {problem.title}
 
                     </h1>
+
+                    {
+                        error && (
+
+                            <div className="mt-6 bg-red-900 border border-red-700 text-red-200 p-4 rounded-lg">
+
+                                {error}
+
+                            </div>
+                        )
+                    }
 
                     {/* DIFFICULTY */}
 
@@ -354,11 +432,11 @@ public class Main {
 
                         </h2>
 
-                        <p className="text-gray-300 leading-8">
+                        <pre className="text-gray-300 whitespace-pre-wrap leading-9 font-sans text-lg">
 
-                            {problem.description}
+                            {formattedDescription}
 
-                        </p>
+                        </pre>
 
                     </div>
 
@@ -372,11 +450,11 @@ public class Main {
 
                         </h2>
 
-                        <p className="text-gray-300 whitespace-pre-line">
+                        <pre className="text-gray-300 whitespace-pre-wrap leading-8 font-mono text-base bg-zinc-900 p-5 rounded-xl border border-zinc-800">
 
-                            {problem.constraints}
+                            {formattedConstraints}
 
-                        </p>
+                        </pre>
 
                     </div>
 
@@ -390,13 +468,37 @@ public class Main {
 
                         </h2>
 
-                        <div className="bg-zinc-900 p-5 rounded-xl border border-zinc-800">
+                        <div className="space-y-6">
 
-                            <p className="text-gray-300 whitespace-pre-line">
+                            {
+                                exampleBlocks?.map(
+                                    (example, index) => (
 
-                                {problem.examples}
+                                        <div
+                                            key={index}
+                                            className="bg-zinc-900 p-6 rounded-xl border border-zinc-800"
+                                        >
 
-                            </p>
+                                            <h3 className="text-xl font-bold text-blue-400 mb-4">
+
+                                                Example {index + 1}
+
+                                            </h3>
+
+                                            <pre className="text-gray-200 whitespace-pre-wrap leading-8 text-base font-mono">
+
+                                                {
+                                                    example
+                                                        .replace(/^Example\s+\d+\s*/i, "")
+                                                        .trim()
+                                                }
+
+                                            </pre>
+
+                                        </div>
+                                    )
+                                )
+                            }
 
                         </div>
 
@@ -436,7 +538,7 @@ public class Main {
                             theme="vs-dark"
                             value={code}
                             onChange={(value) =>
-                                setCode(value)
+                                setCode(value || "")
                             }
                             options={{
                                 fontSize: 16,
@@ -449,32 +551,6 @@ public class Main {
                         />
 
                     </div>
-
-                    {/* CUSTOM INPUT */}
-
-                    {
-                        showCustomInput && (
-
-                            <div className="bg-zinc-900 border-t border-zinc-800 p-4">
-
-                                <h2 className="text-lg font-bold mb-3">
-
-                                    Custom Input
-
-                                </h2>
-
-                                <textarea
-                                    value={customInput}
-                                    onChange={(e) =>
-                                        setCustomInput(e.target.value)
-                                    }
-                                    placeholder="Enter custom input..."
-                                    className="w-full h-28 bg-black border border-zinc-700 rounded-lg p-3 text-white outline-none resize-none"
-                                />
-
-                            </div>
-                        )
-                    }
 
                     {/* OUTPUT PANEL */}
 
@@ -494,11 +570,11 @@ public class Main {
 
                                 <h3 className="text-green-400 font-semibold mb-2">
 
-                                    Run Result
+                                    Example Results
 
                                 </h3>
 
-                                <pre className="bg-black p-3 rounded-lg text-white whitespace-pre-wrap">
+                                <pre className={`bg-black p-3 rounded-lg whitespace-pre-wrap ${getStatusColor(runResult)}`}>
 
                                     {runResult || "No Run Yet"}
 
@@ -516,7 +592,7 @@ public class Main {
 
                                 </h3>
 
-                                <pre className="bg-black p-3 rounded-lg text-white whitespace-pre-wrap">
+                                <pre className={`bg-black p-3 rounded-lg whitespace-pre-wrap ${getStatusColor(result)}`}>
 
                                     {result || "No Submission Yet"}
 

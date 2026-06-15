@@ -38,6 +38,7 @@ function GenerateProblem() {
 
         fetchAttempts();
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const fetchAttempts = async () => {
@@ -108,23 +109,30 @@ function GenerateProblem() {
 
         catch(error) {
 
-    console.log("FULL ERROR:", error);
-    console.log("STATUS:", error.response?.status);
-    console.log("DATA:", error.response?.data);
+            console.log("FULL ERROR:", error);
+            console.log("STATUS:", error.response?.status);
+            console.log("DATA:", error.response?.data);
 
-    if (error.response?.status === 429 || error.response?.status === 403) {
+            const status = error.response?.status;
 
-        setMessage(
-            "🚫 Daily AI limit exceeded. Try again tomorrow."
-        );
-        await fetchAttempts();
-        return;
-    }
+            if(
+                status === 429 ||
+                status === 403
+            ) {
 
-    setMessage(
-        `Failed: ${error.response?.status}`
-    );
-}
+                setMessage(
+                    "🚫 Daily AI limit exceeded. Try again tomorrow."
+                );
+
+                await fetchAttempts();
+
+                return;
+            }
+
+            setMessage(
+                "Error in problem generation. Try again later."
+            );
+        }
 
         finally {
 
