@@ -17,8 +17,6 @@ import Submissions from "./pages/Submissions";
 
 import GenerateProblem from "./pages/GenerateProblem";
 
-import VerifyAccount from "./pages/VerifyAccount";
-
 import Dashboard from "./pages/Dashboard";
 
 function App() {
@@ -59,11 +57,6 @@ function App() {
     <Route
     path="/generate-problem"
     element={<GenerateProblem />}
-  />
-
-  <Route
-    path="/verify"
-    element={<VerifyAccount />}
   />
 
   <Route
