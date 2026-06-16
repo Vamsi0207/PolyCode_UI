@@ -32,6 +32,9 @@ function VerifyAccount() {
     const [remainingResends, setRemainingResends] =
         useState(3);
 
+    const [hasResent, setHasResent] =
+    useState(false);
+
     // =========================
     // TIMER
     // =========================
@@ -65,7 +68,7 @@ function VerifyAccount() {
 
             const response =
                 await axios.post(
-                    "http://localhost:8080/api/auth/verify",
+                    `${import.meta.env.VITE_API_URL}/api/auth/verify`,
                     {
                         email,
                         code
@@ -125,7 +128,7 @@ function VerifyAccount() {
 
             const response =
                 await axios.post(
-                    "http://localhost:8080/api/auth/resend-code",
+                    `${import.meta.env.VITE_API_URL}/api/auth/resend-code`,
                     {
                         email
                     }
@@ -139,7 +142,10 @@ function VerifyAccount() {
                 response.data.includes(
                     "Verification code sent"
                 )
+                
             ) {
+
+                setHasResent(true);
 
                 setRemainingResends(
                     prev => prev - 1
@@ -238,13 +244,19 @@ function VerifyAccount() {
 
                 </div>
 
-                <p className="text-center text-yellow-400">
+               {
+    hasResent && (
 
-                    Remaining Resends:
-                    {" "}
-                    {remainingResends}
+        <p className="text-center text-yellow-400">
 
-                </p>
+            Remaining Resends:
+            {" "}
+            {remainingResends}
+
+        </p>
+
+    )
+}
 
                 <p className="text-center text-white">
 

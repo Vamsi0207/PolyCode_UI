@@ -49,7 +49,7 @@ function Submissions() {
 
             const response =
                 await axios.get(
-    "http://localhost:8080/api/submissions/me",
+     `${import.meta.env.VITE_API_URL}/api/submissions/me`,
                     {
                         headers: {
                             Authorization:

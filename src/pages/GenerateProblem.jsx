@@ -47,7 +47,7 @@ function GenerateProblem() {
 
             const response =
                 await axios.get(
-                    "http://localhost:8080/api/ai/attempts",
+            `${import.meta.env.VITE_API_URL}/api/ai/attempts`,
                     {
                         headers: {
                             Authorization:
@@ -85,7 +85,7 @@ function GenerateProblem() {
 
             const response =
                 await axios.post(
-                    "http://localhost:8080/api/ai/generate-problem",
+                   `${import.meta.env.VITE_API_URL}/api/ai/generate-problem`,
                     {
                         topic,
                         difficulty

@@ -17,7 +17,7 @@ function Dashboard() {
 
                 const response =
                     await axios.get(
-                        "http://localhost:8080/api/dashboard",
+                `${import.meta.env.VITE_API_URL}/api/dashboard`,
                         {
                             headers: {
                                 Authorization:
