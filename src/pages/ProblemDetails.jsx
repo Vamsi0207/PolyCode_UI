@@ -92,7 +92,7 @@ public class Main {
 
             const response =
                 await axios.get(
-                    `http://localhost:8080/api/problems/${id}`,
+                   `${import.meta.env.VITE_API_URL}/api/problems/${id}`,
                     {
                         headers: {
                             Authorization:
@@ -135,7 +135,7 @@ public class Main {
 
             const response =
                 await axios.post(
-                    "http://localhost:8080/api/submissions",
+                   `${import.meta.env.VITE_API_URL}/api/submissions`,
                     {
                         userId: Number(
                             localStorage.getItem("userId")
@@ -187,7 +187,7 @@ public class Main {
 
             const response =
                 await axios.post(
-                    "http://localhost:8080/api/run",
+                   `${import.meta.env.VITE_API_URL}/api/run`,
                     {
                         problemId: Number(id),
                         code: code
