@@ -59,6 +59,9 @@ public class Main {
     const [error, setError] =
         useState("");
 
+    const [outputHeight, setOutputHeight] =
+        useState(250);
+
 
     // =========================
     // AUTH CHECK
@@ -257,13 +260,62 @@ public class Main {
     };
 
     const decodeText = (text) => {
+
         if (!text) return "";
+
         return text
             .replace(/\\u003c/g, "<")
             .replace(/\\u003e/g, ">")
             .replace(/\\u2264/g, "≤")
             .replace(/\\u2265/g, "≥")
-            .replace(/\\n/g, "\n");
+            .replace(/\\n/g, "\n")
+            .replace(/\. /g, ".\n\n");
+    };
+
+    const startResize = (e) => {
+
+        e.preventDefault();
+
+        const startY = e.clientY;
+
+        const startHeight = outputHeight;
+
+        const onMouseMove = (event) => {
+
+            const newHeight =
+                startHeight +
+                (startY - event.clientY);
+
+            setOutputHeight(
+                Math.max(
+                    150,
+                    Math.min(newHeight, 500)
+                )
+            );
+        };
+
+        const onMouseUp = () => {
+
+            document.removeEventListener(
+                "mousemove",
+                onMouseMove
+            );
+
+            document.removeEventListener(
+                "mouseup",
+                onMouseUp
+            );
+        };
+
+        document.addEventListener(
+            "mousemove",
+            onMouseMove
+        );
+
+        document.addEventListener(
+            "mouseup",
+            onMouseUp
+        );
     };
 
     const formattedDescription =
@@ -416,31 +468,47 @@ public class Main {
 
                     <div className="mt-4 mb-6">
 
-                        <span
-                            className={`
-                                inline-flex
-                                items-center
-                                px-4
-                                py-1.5
-                                rounded-full
-                                text-sm
-                                font-bold
-                    
-                                ${
-                                    problem.difficulty === "EASY"
-                                    ? "bg-green-600 text-white"
-                    
-                                    : problem.difficulty === "MEDIUM"
-                                    ? "bg-yellow-500 text-black"
-                    
-                                    : "bg-red-600 text-white"
-                                }
-                            `}
-                        >
+                        {
+                            problem.topic && (
 
-                            {problem.difficulty}
+                                <div className="text-gray-500 uppercase tracking-wider text-sm mb-3">
 
-                        </span>
+                                    {problem.topic}
+
+                                </div>
+                            )
+                        }
+
+                        {
+                            problem.difficulty && (
+
+                                <span
+                                    className={`
+                                        inline-flex
+                                        items-center
+                                        px-4
+                                        py-1.5
+                                        rounded-full
+                                        text-sm
+                                        font-bold
+                    
+                                        ${
+                                            problem.difficulty === "EASY"
+                                            ? "bg-emerald-600 text-white"
+                    
+                                            : problem.difficulty === "MEDIUM"
+                                            ? "bg-amber-500 text-black"
+                    
+                                            : "bg-rose-600 text-white"
+                                        }
+                                    `}
+                                >
+
+                                    {problem.difficulty}
+
+                                </span>
+                            )
+                        }
 
                     </div>
 
@@ -507,11 +575,15 @@ public class Main {
 
                         </h2>
 
-                        <pre className="text-gray-300 whitespace-pre-wrap leading-8 font-mono bg-zinc-900 p-5 rounded-xl border border-zinc-800">
+                        <div className="bg-zinc-900 p-5 rounded-xl border border-zinc-800">
 
-                            {decodeText(problem.inputFormat)}
+                            <div className="text-gray-300 whitespace-pre-wrap leading-8">
 
-                        </pre>
+                                {decodeText(problem.inputFormat)}
+
+                            </div>
+
+                        </div>
 
                     </div>
 
@@ -525,11 +597,15 @@ public class Main {
 
                         </h2>
 
-                        <pre className="text-gray-300 whitespace-pre-wrap leading-8 font-mono bg-zinc-900 p-5 rounded-xl border border-zinc-800">
+                        <div className="bg-zinc-900 p-5 rounded-xl border border-zinc-800">
 
-                            {decodeText(problem.outputFormat)}
+                            <div className="text-gray-300 whitespace-pre-wrap leading-8">
 
-                        </pre>
+                                {decodeText(problem.outputFormat)}
+
+                            </div>
+
+                        </div>
 
                     </div>
 
@@ -648,7 +724,7 @@ public class Main {
 
                     {/* EDITOR */}
 
-                    <div className="flex-1">
+                    <div style={{ height: "70vh" }}>
 
                         <Editor
                             height="100%"
@@ -670,9 +746,31 @@ public class Main {
 
                     </div>
 
+                    <div
+                        onMouseDown={startResize}
+                        className="
+                            h-2
+                            cursor-row-resize
+                            bg-zinc-700
+                            hover:bg-zinc-500
+                            transition
+                        "
+                    />
+
                     {/* OUTPUT PANEL */}
 
-                    <div className="h-80 bg-zinc-950 border-t border-zinc-800 p-5 overflow-y-auto">
+                    <div
+                        style={{
+                            height: `${outputHeight}px`
+                        }}
+                        className="
+                            bg-zinc-950
+                            border-t
+                            border-zinc-800
+                            p-5
+                            overflow-y-auto
+                        "
+                    >
 
                         <h2 className="text-xl font-bold mb-4">
 
