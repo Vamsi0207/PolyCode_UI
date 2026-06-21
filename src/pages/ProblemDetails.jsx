@@ -269,6 +269,7 @@ public class Main {
             .replace(/\\u2264/g, "≤")
             .replace(/\\u2265/g, "≥")
             .replace(/\\n/g, "\n")
+            .replace(/•/g, "\n• ")
             .replace(/\. /g, ".\n\n");
     };
 
@@ -282,14 +283,19 @@ public class Main {
 
         const onMouseMove = (event) => {
 
+            const delta =
+                event.clientY - startY;
+
             const newHeight =
-                startHeight +
-                (startY - event.clientY);
+                startHeight - delta;
 
             setOutputHeight(
                 Math.max(
-                    150,
-                    Math.min(newHeight, 500)
+                    120,
+                    Math.min(
+                        newHeight,
+                        window.innerHeight * 0.6
+                    )
                 )
             );
         };
@@ -433,7 +439,14 @@ public class Main {
 
             {/* MAIN CONTENT */}
 
-           <div className="grid grid-cols-[45%_55%] min-h-[calc(100vh-80px)] bg-black">
+           <div
+                className="
+                    grid
+                    grid-cols-[45%_55%]
+                    h-[calc(100vh-80px)]
+                    bg-black
+                "
+            >
 
                 {/* LEFT PANEL */}
 
@@ -444,7 +457,7 @@ public class Main {
                     px-10
                     py-8
                     bg-black
-                    h-[calc(100vh-80px)]
+                    h-full
                 ">
 
                     <h1 className="text-4xl font-bold">
@@ -702,7 +715,14 @@ public class Main {
 
                 {/* RIGHT PANEL */}
 
-                <div className="flex flex-col">
+                <div
+                    className="
+                        flex
+                        flex-col
+                        h-[calc(100vh-80px)]
+                        overflow-hidden
+                    "
+                >
 
                     {/* EDITOR HEADER */}
 
@@ -724,7 +744,11 @@ public class Main {
 
                     {/* EDITOR */}
 
-                    <div style={{ height: "70vh" }}>
+                    <div
+                        style={{
+                            height: `calc(100% - ${outputHeight}px - 8px)`
+                        }}
+                    >
 
                         <Editor
                             height="100%"
@@ -749,13 +773,25 @@ public class Main {
                     <div
                         onMouseDown={startResize}
                         className="
-                            h-2
-                            cursor-row-resize
+                            h-3
                             bg-zinc-700
                             hover:bg-zinc-500
+                            cursor-row-resize
                             transition
+                            flex
+                            items-center
+                            justify-center
                         "
-                    />
+                    >
+                        <div
+                            className="
+                                w-12
+                                h-1
+                                rounded-full
+                                bg-zinc-400
+                            "
+                        />
+                    </div>
 
                     {/* OUTPUT PANEL */}
 
