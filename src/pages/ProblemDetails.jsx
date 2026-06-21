@@ -222,36 +222,59 @@ public class Main {
     };
 
     // =========================
-    // FORMATTERS
-    // =========================
-
-    const formattedDescription =
-        problem?.description
-            ?.replace(/\.\s+/g, ".\n\n")
-            ?.trim();
-
-    const formattedConstraints =
-        problem?.constraints
-            ?.replace(/,\s*/g, "\n")
-            ?.replace(/;\s*/g, "\n")
-            ?.trim();
-
-    // =========================
-    // HELPERS
+    // FORMATTERS & HELPERS
     // =========================
 
     const getStatusColor = (text) => {
-        if (!text) return "text-white";
+
+        if (!text) {
+
+            return "text-gray-300";
+        }
+
         const lower = text.toLowerCase();
-        
-        if (lower.includes("wrong answer") || lower.includes("fail") || lower.includes("error") || lower.includes("exceeded")) {
+
+        if (
+            lower.includes("wrong answer") ||
+            lower.includes("fail") ||
+            lower.includes("error") ||
+            lower.includes("exceeded")
+        ) {
+
             return "text-red-400";
         }
-        if (lower.includes("accepted") || lower.includes("correct") || lower.includes("pass")) {
+
+        if (
+            lower.includes("accepted") ||
+            lower.includes("correct") ||
+            lower.includes("pass")
+        ) {
+
             return "text-green-400";
         }
-        return "text-white";
+
+        return "text-gray-300";
     };
+
+    const decodeText = (text) => {
+        if (!text) return "";
+        return text
+            .replace(/\\u003c/g, "<")
+            .replace(/\\u003e/g, ">")
+            .replace(/\\u2264/g, "≤")
+            .replace(/\\u2265/g, "≥")
+            .replace(/\\n/g, "\n");
+    };
+
+    const formattedDescription =
+        decodeText(
+            problem?.description
+        );
+
+    const formattedConstraints =
+        decodeText(
+            problem?.constraints
+        );
 
     // =========================
     // LOADING
@@ -310,8 +333,6 @@ public class Main {
 
                 <div className="flex gap-4">
 
-                    
-
                     <button
                         onClick={handleRunCode}
                         disabled={running || submitting}
@@ -364,7 +385,15 @@ public class Main {
 
                 {/* LEFT PANEL */}
 
-                <div className="overflow-y-auto border-r border-zinc-800 p-8 bg-black h-[calc(100vh-80px)]">
+                <div className="
+                    overflow-y-auto
+                    border-r
+                    border-zinc-800
+                    px-10
+                    py-8
+                    bg-black
+                    h-[calc(100vh-80px)]
+                ">
 
                     <h1 className="text-4xl font-bold">
 
@@ -385,20 +414,26 @@ public class Main {
 
                     {/* DIFFICULTY */}
 
-                    <div className="mt-5">
+                    <div className="mt-4 mb-6">
 
                         <span
                             className={`
-                                px-4 py-2 rounded-lg text-sm font-semibold
-
+                                inline-flex
+                                items-center
+                                px-4
+                                py-1.5
+                                rounded-full
+                                text-sm
+                                font-bold
+                    
                                 ${
                                     problem.difficulty === "EASY"
-                                    ? "bg-green-600"
-
+                                    ? "bg-green-600 text-white"
+                    
                                     : problem.difficulty === "MEDIUM"
-                                    ? "bg-yellow-600"
-
-                                    : "bg-red-600"
+                                    ? "bg-yellow-500 text-black"
+                    
+                                    : "bg-red-600 text-white"
                                 }
                             `}
                         >
@@ -419,11 +454,11 @@ public class Main {
 
                         </h2>
 
-                        <pre className="text-gray-300 whitespace-pre-wrap leading-9 font-sans text-lg">
+                        <div className="text-gray-300 leading-8 text-lg whitespace-pre-wrap">
 
                             {formattedDescription}
 
-                        </pre>
+                        </div>
 
                     </div>
 
@@ -437,11 +472,28 @@ public class Main {
 
                         </h2>
 
-                        <pre className="text-gray-300 whitespace-pre-wrap leading-8 font-mono text-base bg-zinc-900 p-5 rounded-xl border border-zinc-800">
+                        <div className="bg-zinc-900 p-5 rounded-xl border border-zinc-800">
 
-                            {formattedConstraints}
-
-                        </pre>
+                            <ul className="list-disc pl-6 space-y-2 text-gray-300">
+                        
+                                {
+                                    formattedConstraints
+                                        ?.split("\n")
+                                        ?.filter(line => line.trim())
+                                        ?.map((line, index) => (
+                        
+                                            <li key={index}>
+                        
+                                                {line}
+                        
+                                            </li>
+                        
+                                        ))
+                                }
+                        
+                            </ul>
+                        
+                        </div>
 
                     </div>
 
@@ -457,7 +509,7 @@ public class Main {
 
                         <pre className="text-gray-300 whitespace-pre-wrap leading-8 font-mono bg-zinc-900 p-5 rounded-xl border border-zinc-800">
 
-                            {problem.inputFormat}
+                            {decodeText(problem.inputFormat)}
 
                         </pre>
 
@@ -475,7 +527,7 @@ public class Main {
 
                         <pre className="text-gray-300 whitespace-pre-wrap leading-8 font-mono bg-zinc-900 p-5 rounded-xl border border-zinc-800">
 
-                            {problem.outputFormat}
+                            {decodeText(problem.outputFormat)}
 
                         </pre>
 
@@ -499,7 +551,14 @@ public class Main {
 
                                         <div
                                             key={index}
-                                            className="bg-zinc-900 p-6 rounded-xl border border-zinc-800"
+                                            className="
+                                                bg-zinc-900
+                                                p-6
+                                                rounded-xl
+                                                border
+                                                border-zinc-800
+                                                shadow-lg
+                                            "
                                         >
 
                                             <h3 className="text-xl font-bold text-blue-400 mb-4">
@@ -516,7 +575,14 @@ public class Main {
 
                                                 </p>
 
-                                                <pre className="bg-black p-4 rounded-lg whitespace-pre-wrap">
+                                                <pre className="
+                                                    bg-black
+                                                    p-4
+                                                    rounded-lg
+                                                    whitespace-pre-wrap
+                                                    overflow-x-auto
+                                                    text-gray-300
+                                                ">
 
                                                     {example.input}
 
@@ -532,7 +598,14 @@ public class Main {
 
                                                 </p>
 
-                                                <pre className="bg-black p-4 rounded-lg whitespace-pre-wrap">
+                                                <pre className="
+                                                    bg-black
+                                                    p-4
+                                                    rounded-lg
+                                                    whitespace-pre-wrap
+                                                    overflow-x-auto
+                                                    text-gray-300
+                                                ">
 
                                                     {example.output}
 
@@ -599,11 +672,11 @@ public class Main {
 
                     {/* OUTPUT PANEL */}
 
-                    <div className="h-72 bg-zinc-950 border-t border-zinc-800 p-4 overflow-y-auto">
+                    <div className="h-80 bg-zinc-950 border-t border-zinc-800 p-5 overflow-y-auto">
 
                         <h2 className="text-xl font-bold mb-4">
 
-                            Console Output
+                            Results
 
                         </h2>
 
@@ -613,17 +686,27 @@ public class Main {
 
                             <div>
 
-                                <h3 className="text-green-400 font-semibold mb-2">
+                                <h3 className="text-green-400 font-bold text-lg mb-3">
 
                                     Example Results
 
                                 </h3>
 
-                                <pre className={`bg-black p-3 rounded-lg whitespace-pre-wrap ${getStatusColor(runResult)}`}>
-
-                                    {runResult || "No Run Yet"}
-
-                                </pre>
+                                <div
+                                    className={`
+                                        bg-black
+                                        p-4
+                                        rounded-lg
+                                        min-h-[120px]
+                                        whitespace-pre-wrap
+                                        font-medium
+                                        ${getStatusColor(runResult)}
+                                    `}
+                                >
+                                
+                                    {runResult || "Click Run Code to test your solution"}
+                                
+                                </div>
 
                             </div>
 
@@ -631,17 +714,27 @@ public class Main {
 
                             <div>
 
-                                <h3 className="text-blue-400 font-semibold mb-2">
+                                <h3 className="text-blue-400 font-bold text-lg mb-3">
 
                                     Submission Result
 
                                 </h3>
 
-                                <pre className={`bg-black p-3 rounded-lg whitespace-pre-wrap ${getStatusColor(result)}`}>
-
-                                    {result || "No Submission Yet"}
-
-                                </pre>
+                                <div
+                                    className={`
+                                        bg-black
+                                        p-4
+                                        rounded-lg
+                                        min-h-[100px]
+                                        whitespace-pre-wrap
+                                        font-medium
+                                        ${getStatusColor(result)}
+                                    `}
+                                >
+                                
+                                    {result || "Click Submit to judge your solution"}
+                                
+                                </div>
 
                             </div>
 
