@@ -236,19 +236,6 @@ public class Main {
             ?.replace(/;\s*/g, "\n")
             ?.trim();
 
-    const formattedExamples =
-        problem?.examples
-            ?.replace(/\r/g, "")
-            ?.replace(/\n{3,}/g, "\n\n")
-            ?.trim();
-
-    const exampleBlocks =
-        formattedExamples
-            ?.split(/(?=Example \d+)/)
-            ?.filter(
-                example => example.trim()
-            );
-
     // =========================
     // HELPERS
     // =========================
@@ -458,6 +445,42 @@ public class Main {
 
                     </div>
 
+                    {/* INPUT FORMAT */}
+
+                    <div className="mt-10">
+
+                        <h2 className="text-2xl font-bold mb-4">
+
+                            Input Format
+
+                        </h2>
+
+                        <pre className="text-gray-300 whitespace-pre-wrap leading-8 font-mono bg-zinc-900 p-5 rounded-xl border border-zinc-800">
+
+                            {problem.inputFormat}
+
+                        </pre>
+
+                    </div>
+
+                    {/* OUTPUT FORMAT */}
+
+                    <div className="mt-10">
+
+                        <h2 className="text-2xl font-bold mb-4">
+
+                            Output Format
+
+                        </h2>
+
+                        <pre className="text-gray-300 whitespace-pre-wrap leading-8 font-mono bg-zinc-900 p-5 rounded-xl border border-zinc-800">
+
+                            {problem.outputFormat}
+
+                        </pre>
+
+                    </div>
+
                     {/* EXAMPLES */}
 
                     <div className="mt-10">
@@ -471,7 +494,7 @@ public class Main {
                         <div className="space-y-6">
 
                             {
-                                exampleBlocks?.map(
+                                problem?.examples?.map(
                                     (example, index) => (
 
                                         <div
@@ -485,15 +508,37 @@ public class Main {
 
                                             </h3>
 
-                                            <pre className="text-gray-200 whitespace-pre-wrap leading-8 text-base font-mono">
+                                            <div className="mb-5">
 
-                                                {
-                                                    example
-                                                        .replace(/^Example\s+\d+\s*/i, "")
-                                                        .trim()
-                                                }
+                                                <p className="font-semibold text-green-400 mb-2">
 
-                                            </pre>
+                                                    Input
+
+                                                </p>
+
+                                                <pre className="bg-black p-4 rounded-lg whitespace-pre-wrap">
+
+                                                    {example.input}
+
+                                                </pre>
+
+                                            </div>
+
+                                            <div>
+
+                                                <p className="font-semibold text-yellow-400 mb-2">
+
+                                                    Output
+
+                                                </p>
+
+                                                <pre className="bg-black p-4 rounded-lg whitespace-pre-wrap">
+
+                                                    {example.output}
+
+                                                </pre>
+
+                                            </div>
 
                                         </div>
                                     )
