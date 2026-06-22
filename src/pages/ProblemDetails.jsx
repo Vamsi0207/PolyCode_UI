@@ -12,6 +12,30 @@ import {
 
 import Editor from "@monaco-editor/react";
 
+const JAVA_TEMPLATE =
+`import java.util.*;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+
+
+    }
+}`;
+
+const CPP_TEMPLATE =
+`#include <iostream>
+
+using namespace std;
+
+int main() {
+
+
+
+    return 0;
+}`;
+
 function ProblemDetails() {
 
     // =========================
@@ -33,16 +57,10 @@ function ProblemDetails() {
         useState(true);
 
     const [code, setCode] =
-        useState(`import java.util.*;
+        useState(JAVA_TEMPLATE);
 
-public class Main {
-
-    public static void main(String[] args) {
-
-        
-
-    }
-}`);
+    const [language, setLanguage] =
+        useState("JAVA");
 
     const [result, setResult] =
         useState("");
@@ -61,6 +79,34 @@ public class Main {
 
     const [outputHeight, setOutputHeight] =
         useState(250);
+
+    // =========================
+    // HANDLERS
+    // =========================
+
+    const handleLanguageChange = (e) => {
+
+        const selectedLanguage =
+            e.target.value;
+
+        setLanguage(
+            selectedLanguage
+        );
+
+        if(selectedLanguage === "JAVA") {
+
+            setCode(
+                JAVA_TEMPLATE
+            );
+        }
+
+        else {
+
+            setCode(
+                CPP_TEMPLATE
+            );
+        }
+    };
 
 
     // =========================
@@ -144,7 +190,7 @@ public class Main {
                             localStorage.getItem("userId")
                         ),
                         problemId: Number(id),
-                        language: "JAVA",
+                        language: language,
                         code: code
                     },
                     {
@@ -193,7 +239,8 @@ public class Main {
                    `${import.meta.env.VITE_API_URL}/api/run`,
                     {
                         problemId: Number(id),
-                        code: code
+                        code: code,
+                        language: language
                     },
                     {
                         headers: {
@@ -728,17 +775,43 @@ public class Main {
 
                     <div className="flex items-center justify-between p-4 border-b border-zinc-800 bg-zinc-900">
 
-                        <h2 className="text-xl font-semibold">
+                        <div className="flex items-center gap-4">
 
-                            Java Editor
+                            <h2 className="text-xl font-semibold">
 
-                        </h2>
+                                Code Editor
 
-                        <span className="text-gray-400 text-sm">
+                            </h2>
 
-                            Language: Java
+                        </div>
 
-                        </span>
+                        <select
+                            value={language}
+                            onChange={handleLanguageChange}
+                            className="
+                                bg-zinc-800
+                                text-white
+                                px-3
+                                py-2
+                                rounded-lg
+                                border
+                                border-zinc-700
+                            "
+                        >
+
+                            <option value="JAVA">
+
+                                Java
+
+                            </option>
+
+                            <option value="CPP">
+
+                                C++
+
+                            </option>
+
+                        </select>
 
                     </div>
 
@@ -752,8 +825,12 @@ public class Main {
 
                         <Editor
                             height="100%"
-                            defaultLanguage="java"
                             theme="vs-dark"
+                            language={
+                                language === "JAVA"
+                                    ? "java"
+                                    : "cpp"
+                            }
                             value={code}
                             onChange={(value) =>
                                 setCode(value || "")
