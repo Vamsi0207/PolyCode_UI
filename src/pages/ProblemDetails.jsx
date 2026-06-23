@@ -112,7 +112,6 @@ function ProblemDetails() {
         setSubmissionId(null);
         setResult("");
         setReviewUsed(false);
-        setActiveConsole("run");
 
         if(selectedLanguage === "JAVA") {
 
@@ -349,7 +348,10 @@ function ProblemDetails() {
             setReview(
                 response.data.review
             );
+
             setReviewUsed(true);
+
+            setActiveConsole("review");
 
         }
 
@@ -1054,6 +1056,22 @@ function ProblemDetails() {
                                 Submission Result
                             </button>
 
+                            <button
+                                onClick={() =>
+                                    setActiveConsole("review")
+                                }
+                                className={`
+                                    px-4 py-2 rounded-lg
+                                    ${
+                                        activeConsole === "review"
+                                        ? "bg-purple-600"
+                                        : "bg-zinc-800"
+                                    }
+                                `}
+                            >
+                                AI Review
+                            </button>
+
                         </div>
 
                         <div className="space-y-5">
@@ -1071,50 +1089,34 @@ function ProblemDetails() {
                                         ${
                                             activeConsole === "run"
                                             ? getStatusColor(runResult)
-                                            : getStatusColor(result)
+
+                                            : activeConsole === "submit"
+                                            ? getStatusColor(result)
+
+                                            : "text-gray-300"
                                         }
                                     `}
                                 >
 
                                     {
                                         activeConsole === "run"
+
                                         ? (
                                             runResult ||
                                             "Click Run Code to test your solution"
                                         )
-                                        : (
+
+                                        : activeConsole === "submit"
+
+                                        ? (
                                             result ||
                                             "Click Submit to judge your solution"
                                         )
-                                    }
 
-                                </div>
-
-                            </div>
-
-                            {/* AI REVIEW */}
-                            <div>
-
-                                <h3 className="text-purple-400 font-bold text-lg mb-3">
-
-                                    AI Review
-
-                                </h3>
-
-                                <div
-                                    className="
-                                        bg-black
-                                        p-4
-                                        rounded-lg
-                                        min-h-[150px]
-                                        whitespace-pre-wrap
-                                        text-gray-300
-                                    "
-                                >
-
-                                    {
-                                        review ||
-                                        "Generate an AI review after submission."
+                                        : (
+                                            review ||
+                                            "Generate an AI review after receiving a Wrong Answer, TLE, Runtime Error, or Compilation Error."
+                                        )
                                     }
 
                                 </div>
