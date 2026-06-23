@@ -568,8 +568,8 @@ function ProblemDetails() {
                     >
                         {
                             reviewing
-                            ? "Reviewing..."
-                            : "AI Review"
+                            ? "Thinking..."
+                            : "AI Helper"
                         }
                     </button>
 
@@ -1063,7 +1063,7 @@ function ProblemDetails() {
                                     }
                                 `}
                             >
-                                AI Review
+                                AI Helper
                             </button>
 
                         </div>
@@ -1109,7 +1109,7 @@ function ProblemDetails() {
 
                                         : (
                                             review ||
-                                            "Generate an AI review after receiving a Wrong Answer, TLE, Runtime Error, or Compilation Error."
+                                            "Use AI Helper after receiving WA, TLE, Runtime Error, or Compilation Error."
                                         )
                                     }
 
