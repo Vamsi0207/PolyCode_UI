@@ -71,6 +71,15 @@ function ProblemDetails() {
     const [runResult, setRunResult] =
         useState("");
 
+    const [review, setReview] =
+        useState("");
+
+    const [reviewing, setReviewing] =
+        useState(false);
+
+    const [submissionId, setSubmissionId] =
+        useState(null);
+
     const [running, setRunning] =
         useState(false);
 
@@ -201,7 +210,13 @@ function ProblemDetails() {
                     }
                 );
 
-            setResult(response.data);
+            setSubmissionId(
+                response.data.submissionId
+            );
+            
+            setResult(
+                response.data.verdict
+            );
 
         }
 
@@ -268,6 +283,53 @@ function ProblemDetails() {
         finally {
 
             setRunning(false);
+        }
+    };
+
+    // =========================
+    // AI REVIEW
+    // =========================
+
+    const handleReview = async () => {
+
+        if(!submissionId) {
+            return;
+        }
+
+        try {
+
+            setReviewing(true);
+
+            const response =
+                await axios.post(
+                    `${import.meta.env.VITE_API_URL}/api/review/${submissionId}`,
+                    {},
+                    {
+                        headers: {
+                            Authorization:
+                                `Bearer ${localStorage.getItem("token")}`
+                        }
+                    }
+                );
+
+            setReview(
+                response.data.review
+            );
+
+        }
+
+        catch(error) {
+
+            console.log(error);
+
+            setReview(
+                "Failed to generate review."
+            );
+        }
+
+        finally {
+
+            setReviewing(false);
         }
     };
 
@@ -945,6 +1007,61 @@ function ProblemDetails() {
                                 
                                     {result || "Click Submit to judge your solution"}
                                 
+                                </div>
+
+                                {submissionId && (
+
+                                    <button
+                                        onClick={handleReview}
+                                        disabled={reviewing}
+                                        className="
+                                            mt-4
+                                            bg-purple-600
+                                            hover:bg-purple-700
+                                            px-4
+                                            py-2
+                                            rounded-lg
+                                            font-semibold
+                                        "
+                                    >
+
+                                        {
+                                            reviewing
+                                            ? "Reviewing..."
+                                            : "Review Solution"
+                                        }
+
+                                    </button>
+
+                                )}
+
+                            </div>
+
+                            {/* AI REVIEW */}
+                            <div>
+
+                                <h3 className="text-purple-400 font-bold text-lg mb-3">
+
+                                    AI Review
+
+                                </h3>
+
+                                <div
+                                    className="
+                                        bg-black
+                                        p-4
+                                        rounded-lg
+                                        min-h-[150px]
+                                        whitespace-pre-wrap
+                                        text-gray-300
+                                    "
+                                >
+
+                                    {
+                                        review ||
+                                        "Generate an AI review after submission."
+                                    }
+
                                 </div>
 
                             </div>
