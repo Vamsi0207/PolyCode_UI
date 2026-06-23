@@ -1025,9 +1025,7 @@ function ProblemDetails() {
                         <div className="flex gap-3 mb-4">
 
                             <button
-                                onClick={() =>
-                                    setActiveConsole("run")
-                                }
+                                onClick={() => setActiveConsole("run")}
                                 className={`
                                     px-4 py-2 rounded-lg
                                     ${
@@ -1041,9 +1039,7 @@ function ProblemDetails() {
                             </button>
 
                             <button
-                                onClick={() =>
-                                    setActiveConsole("submit")
-                                }
+                                onClick={() => setActiveConsole("submit")}
                                 className={`
                                     px-4 py-2 rounded-lg
                                     ${
@@ -1057,9 +1053,7 @@ function ProblemDetails() {
                             </button>
 
                             <button
-                                onClick={() =>
-                                    setActiveConsole("review")
-                                }
+                                onClick={() => setActiveConsole("review")}
                                 className={`
                                     px-4 py-2 rounded-lg
                                     ${
