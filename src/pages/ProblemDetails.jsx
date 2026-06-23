@@ -112,6 +112,7 @@ function ProblemDetails() {
         setSubmissionId(null);
         setResult("");
         setReviewUsed(false);
+        setActiveConsole("run");
 
         if(selectedLanguage === "JAVA") {
 
