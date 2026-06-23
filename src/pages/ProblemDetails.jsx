@@ -89,6 +89,12 @@ function ProblemDetails() {
     const [outputHeight, setOutputHeight] =
         useState(250);
 
+    const [activeConsole, setActiveConsole] =
+        useState("run");
+
+    const [reviewUsed, setReviewUsed] =
+        useState(false);
+
     // =========================
     // HANDLERS
     // =========================
@@ -105,6 +111,7 @@ function ProblemDetails() {
         setReview("");
         setSubmissionId(null);
         setResult("");
+        setReviewUsed(false);
 
         if(selectedLanguage === "JAVA") {
 
@@ -196,6 +203,7 @@ function ProblemDetails() {
             setResult("");
             setReview("");
             setSubmissionId(null);
+            setReviewUsed(false);
 
             const response =
                 await axios.post(
@@ -221,6 +229,7 @@ function ProblemDetails() {
                 setResult(
                     response.data
                 );
+                setActiveConsole("submit");
 
             }
             else {
@@ -232,6 +241,7 @@ function ProblemDetails() {
                 setResult(
                     response.data.verdict
                 );
+                setActiveConsole("submit");
             }
 
         }
@@ -285,6 +295,7 @@ function ProblemDetails() {
                 );
 
             setRunResult(response.data);
+            setActiveConsole("run");
 
         }
 
@@ -337,6 +348,7 @@ function ProblemDetails() {
             setReview(
                 response.data.review
             );
+            setReviewUsed(true);
 
         }
 
@@ -456,6 +468,17 @@ function ProblemDetails() {
         );
     };
 
+    const canReview =
+        submissionId &&
+        !reviewUsed &&
+        result &&
+        (
+            result.toLowerCase().includes("wrong answer") ||
+            result.toLowerCase().includes("time limit") ||
+            result.toLowerCase().includes("runtime error") ||
+            result.toLowerCase().includes("compilation error")
+        );
+
     const formattedDescription =
         decodeText(
             problem?.description
@@ -524,6 +547,31 @@ function ProblemDetails() {
                 <div className="flex gap-4">
 
                     <button
+                        onClick={handleReview}
+                        disabled={
+                          !canReview ||
+                            reviewing ||
+                        running ||
+                        submitting
+                                }
+                        className={`
+                            px-5 py-2 rounded-lg font-semibold transition
+                            ${
+                                canReview
+                                ? "bg-purple-600 hover:bg-purple-700"
+                                : "bg-zinc-800 cursor-not-allowed"
+                            }
+                        `}
+                    >
+                        {
+                            reviewing
+                            ? "Reviewing..."
+                            : "AI Review"
+                        }
+                    </button>
+
+                    {/* Run Button */}
+                    <button
                         onClick={handleRunCode}
                         disabled={running || submitting}
                         className={`
@@ -544,33 +592,7 @@ function ProblemDetails() {
 
                     </button>
 
-                    <button
-                        onClick={handleReview}
-                        disabled={
-                            !submissionId ||
-                            reviewing ||
-                            submitting ||
-                            running
-                        }
-                        className={`
-                            px-5 py-2 rounded-lg font-semibold transition
-                            ${
-                                !submissionId ||
-                                reviewing
-                                ? "bg-purple-900 cursor-not-allowed"
-                                : "bg-purple-600 hover:bg-purple-700"
-                            }
-                        `}
-                    >
-
-                        {
-                            reviewing
-                            ? "Reviewing..."
-                            : "AI Review"
-                        }
-
-                    </button>
-
+                    {/* Submit Button */}
                     <button
                         onClick={handleSubmit}
                         disabled={submitting || running}
@@ -997,66 +1019,74 @@ function ProblemDetails() {
                         "
                     >
 
-                        <h2 className="text-xl font-bold mb-4">
+                        <div className="flex gap-3 mb-4">
 
-                            Results
+                            <button
+                                onClick={() =>
+                                    setActiveConsole("run")
+                                }
+                                className={`
+                                    px-4 py-2 rounded-lg
+                                    ${
+                                        activeConsole === "run"
+                                        ? "bg-green-600"
+                                        : "bg-zinc-800"
+                                    }
+                                `}
+                            >
+                                Run Result
+                            </button>
 
-                        </h2>
+                            <button
+                                onClick={() =>
+                                    setActiveConsole("submit")
+                                }
+                                className={`
+                                    px-4 py-2 rounded-lg
+                                    ${
+                                        activeConsole === "submit"
+                                        ? "bg-blue-600"
+                                        : "bg-zinc-800"
+                                    }
+                                `}
+                            >
+                                Submission Result
+                            </button>
+
+                        </div>
 
                         <div className="space-y-5">
 
-                            {/* RUN RESULT */}
-
                             <div>
-
-                                <h3 className="text-green-400 font-bold text-lg mb-3">
-
-                                    Example Results
-
-                                </h3>
 
                                 <div
                                     className={`
                                         bg-black
                                         p-4
                                         rounded-lg
-                                        min-h-[120px]
+                                        min-h-[180px]
                                         whitespace-pre-wrap
                                         font-medium
-                                        ${getStatusColor(runResult)}
+                                        ${
+                                            activeConsole === "run"
+                                            ? getStatusColor(runResult)
+                                            : getStatusColor(result)
+                                        }
                                     `}
                                 >
-                                
-                                    {runResult || "Click Run Code to test your solution"}
-                                
-                                </div>
 
-                            </div>
+                                    {
+                                        activeConsole === "run"
+                                        ? (
+                                            runResult ||
+                                            "Click Run Code to test your solution"
+                                        )
+                                        : (
+                                            result ||
+                                            "Click Submit to judge your solution"
+                                        )
+                                    }
 
-                            {/* SUBMISSION RESULT */}
-
-                            <div>
-
-                                <h3 className="text-blue-400 font-bold text-lg mb-3">
-
-                                    Submission Result
-
-                                </h3>
-
-                                <div
-                                    className={`
-                                        bg-black
-                                        p-4
-                                        rounded-lg
-                                        min-h-[100px]
-                                        whitespace-pre-wrap
-                                        font-medium
-                                        ${getStatusColor(result)}
-                                    `}
-                                >
-                                
-                                    {result || "Click Submit to judge your solution"}
-                                
                                 </div>
 
                             </div>
