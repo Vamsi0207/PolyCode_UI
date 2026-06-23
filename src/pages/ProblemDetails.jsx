@@ -102,6 +102,10 @@ function ProblemDetails() {
             selectedLanguage
         );
 
+        setReview("");
+        setSubmissionId(null);
+        setResult("");
+
         if(selectedLanguage === "JAVA") {
 
             setCode(
@@ -190,6 +194,8 @@ function ProblemDetails() {
             setSubmitting(true);
 
             setResult("");
+            setReview("");
+            setSubmissionId(null);
 
             const response =
                 await axios.post(
@@ -210,19 +216,32 @@ function ProblemDetails() {
                     }
                 );
 
-            setSubmissionId(
-                response.data.submissionId
-            );
-            
-            setResult(
-                response.data.verdict
-            );
+            if(typeof response.data === "string") {
+
+                setResult(
+                    response.data
+                );
+
+            }
+            else {
+
+                setSubmissionId(
+                    response.data.submissionId
+                );
+
+                setResult(
+                    response.data.verdict
+                );
+            }
 
         }
 
         catch(error) {
 
-            console.log(error);
+            console.log(
+                "Submission Error:",
+                error.response?.data
+            );
 
             setResult(
                 error.response?.data ||
@@ -271,7 +290,10 @@ function ProblemDetails() {
 
         catch(error) {
 
-            console.log(error);
+            console.log(
+                "Run Error:",
+                error.response?.data
+            );
 
             setRunResult(
                 error.response?.data ||
@@ -323,6 +345,7 @@ function ProblemDetails() {
             console.log(error);
 
             setReview(
+                error.response?.data ||
                 "Failed to generate review."
             );
         }
@@ -517,6 +540,33 @@ function ProblemDetails() {
                             running
                             ? "Running..."
                             : "Run Code"
+                        }
+
+                    </button>
+
+                    <button
+                        onClick={handleReview}
+                        disabled={
+                            !submissionId ||
+                            reviewing ||
+                            submitting ||
+                            running
+                        }
+                        className={`
+                            px-5 py-2 rounded-lg font-semibold transition
+                            ${
+                                !submissionId ||
+                                reviewing
+                                ? "bg-purple-900 cursor-not-allowed"
+                                : "bg-purple-600 hover:bg-purple-700"
+                            }
+                        `}
+                    >
+
+                        {
+                            reviewing
+                            ? "Reviewing..."
+                            : "AI Review"
                         }
 
                     </button>
@@ -1008,32 +1058,6 @@ function ProblemDetails() {
                                     {result || "Click Submit to judge your solution"}
                                 
                                 </div>
-
-                                {submissionId && (
-
-                                    <button
-                                        onClick={handleReview}
-                                        disabled={reviewing}
-                                        className="
-                                            mt-4
-                                            bg-purple-600
-                                            hover:bg-purple-700
-                                            px-4
-                                            py-2
-                                            rounded-lg
-                                            font-semibold
-                                        "
-                                    >
-
-                                        {
-                                            reviewing
-                                            ? "Reviewing..."
-                                            : "Review Solution"
-                                        }
-
-                                    </button>
-
-                                )}
 
                             </div>
 
