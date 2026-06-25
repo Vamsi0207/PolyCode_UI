@@ -7,6 +7,8 @@ import {
     FaUser,
     FaEnvelope,
     FaLock,
+    FaCheckCircle,
+    FaExclamationCircle,
 } from "react-icons/fa";
 import { motion } from "framer-motion";
 
@@ -110,23 +112,23 @@ function Register() {
                 initial={{ opacity: 0, y: 25 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45 }}
-                whileHover={{ scale: 1.01 }}
-                className="relative z-10 w-full max-w-lg rounded-[32px] border border-white/10 bg-white/5 backdrop-blur-2xl p-12 shadow-[0_20px_80px_rgba(79,70,229,0.35)]"
+                whileHover={{ scale: 1.01, y: -2 }}
+                className="relative z-10 w-full max-w-[470px] rounded-3xl border border-white/10 bg-white/5 backdrop-blur-2xl p-9 shadow-[0_25px_90px_rgba(79,70,229,0.28)]"
             >
                 <form onSubmit={handleRegister} className="space-y-6">
                     {/* Logo */}
-                    <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-500 to-cyan-500 shadow-lg shadow-indigo-500/30">
-                        <span className="text-3xl font-extrabold text-white tracking-wider">
+                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-500 to-cyan-500 shadow-lg shadow-indigo-500/30">
+                        <span className="text-2xl font-extrabold text-white tracking-wider">
                             {"</>"}
                         </span>
                     </div>
 
                     {/* Heading */}
-                    <div className="text-center mb-8">
-                        <h1 className="text-5xl font-black text-white tracking-tight">
+                    <div className="text-center mb-6">
+                        <h1 className="text-4xl font-black text-white tracking-tight">
                             Create Account
                         </h1>
-                        <p className="mt-3 text-zinc-400 text-lg">
+                        <p className="mt-2 text-zinc-400 text-base">
                             Join{" "}
                             <span className="text-indigo-400 font-semibold">
                                 PolyCode
@@ -136,58 +138,61 @@ function Register() {
                     </div>
 
                     {/* Divider */}
-                    <div className="relative my-6">
+                    <div className="relative my-4">
                         <div className="h-px bg-gradient-to-r from-transparent via-zinc-700 to-transparent" />
                     </div>
 
                     {/* Inputs */}
                     <div className="relative">
-                        <FaUser className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" />
+                        <FaUser className="absolute left-5 top-1/2 -translate-y-1/2 text-zinc-500" />
                         <input
                             type="text"
                             placeholder="Username"
+                            autoComplete="username"
                             value={username}
                             disabled={loading}
                             onChange={(e) => {
                                 setUsername(e.target.value);
                                 setMessage("");
                             }}
-                            className="w-full rounded-xl border border-zinc-700 bg-zinc-900/70 pl-12 pr-4 py-4 text-white placeholder:text-zinc-500 transition-all duration-300 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 hover:border-indigo-400 focus:shadow-[0_0_20px_rgba(99,102,241,0.25)]"
+                            className="w-full rounded-xl border border-zinc-700 bg-zinc-900/70 pl-12 pr-4 py-3.5 text-white placeholder:text-zinc-500 transition-all duration-300 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 hover:border-indigo-400 focus:shadow-[0_0_20px_rgba(99,102,241,0.25)]"
                         />
                     </div>
 
                     <div className="relative">
-                        <FaEnvelope className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" />
+                        <FaEnvelope className="absolute left-5 top-1/2 -translate-y-1/2 text-zinc-500" />
                         <input
                             type="email"
                             placeholder="Email"
+                            autoComplete="email"
                             value={email}
                             disabled={loading}
                             onChange={(e) => {
                                 setEmail(e.target.value);
                                 setMessage("");
                             }}
-                            className="w-full rounded-xl border border-zinc-700 bg-zinc-900/70 pl-12 pr-4 py-4 text-white placeholder:text-zinc-500 transition-all duration-300 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 hover:border-indigo-400 focus:shadow-[0_0_20px_rgba(99,102,241,0.25)]"
+                            className="w-full rounded-xl border border-zinc-700 bg-zinc-900/70 pl-12 pr-4 py-3.5 text-white placeholder:text-zinc-500 transition-all duration-300 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 hover:border-indigo-400 focus:shadow-[0_0_20px_rgba(99,102,241,0.25)]"
                         />
                     </div>
 
                     <div className="relative">
-                        <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" />
+                        <FaLock className="absolute left-5 top-1/2 -translate-y-1/2 text-zinc-500" />
                         <input
                             type={showPassword ? "text" : "password"}
                             placeholder="Password"
+                            autoComplete="new-password"
                             value={password}
                             disabled={loading}
                             onChange={(e) => {
                                 setPassword(e.target.value);
                                 setMessage("");
                             }}
-                            className="w-full rounded-xl border border-zinc-700 bg-zinc-900/70 pl-12 pr-12 py-4 text-white placeholder:text-zinc-500 transition-all duration-300 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 hover:border-indigo-400 focus:shadow-[0_0_20px_rgba(99,102,241,0.25)]"
+                            className="w-full rounded-xl border border-zinc-700 bg-zinc-900/70 pl-12 pr-12 py-3.5 text-white placeholder:text-zinc-500 transition-all duration-300 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 hover:border-indigo-400 focus:shadow-[0_0_20px_rgba(99,102,241,0.25)]"
                         />
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-indigo-400 transition"
+                            className="absolute right-5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-indigo-400 transition"
                         >
                             {showPassword ? <FaEyeSlash /> : <FaEye />}
                         </button>
@@ -197,12 +202,12 @@ function Register() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="group relative w-full overflow-hidden rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 py-4 font-bold text-white transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_35px_rgba(99,102,241,0.6)] active:scale-95 disabled:opacity-50"
+                        className="group relative w-full overflow-hidden rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 py-3.5 font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:scale-[1.015] hover:shadow-[0_0_35px_rgba(99,102,241,0.6)] active:scale-95 disabled:opacity-50"
                     >
                         {loading ? (
                             <div className="flex items-center justify-center gap-3">
                                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                                Creating Account...
+                                Creating your account...
                             </div>
                         ) : (
                             "Create Your Account →"
@@ -215,14 +220,20 @@ function Register() {
                             initial={{ opacity: 0, y: -10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.3 }}
-                            className={`rounded-xl border px-4 py-3 text-center font-semibold ${
+                            className={`rounded-xl border px-4 py-3 font-semibold ${
                                 isSuccess
                                     ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
                                     : "border-red-500/40 bg-red-500/10 text-red-400"
                             }`}
                         >
-                            {isSuccess ? "✅ " : "⚠️ "}
-                            {message}
+                            <div className="flex items-center justify-center gap-2">
+                                {isSuccess ? (
+                                    <FaCheckCircle className="text-emerald-400" />
+                                ) : (
+                                    <FaExclamationCircle className="text-red-400" />
+                                )}
+                                <span>{message}</span>
+                            </div>
                         </motion.div>
                     )}
 
@@ -243,7 +254,7 @@ function Register() {
                             Build • Learn • Compete
                         </p>
                         <p className="mt-1 text-xs text-zinc-600">
-                            Powered by AI
+                            AI-Powered Competitive Programming Platform
                         </p>
                     </div>
                 </form>
