@@ -1,7 +1,13 @@
 import { useState } from "react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
+import {
+    FaEye,
+    FaEyeSlash,
+    FaUser,
+    FaEnvelope,
+    FaLock,
+} from "react-icons/fa";
 import { motion } from "framer-motion";
 
 function Register() {
@@ -64,9 +70,9 @@ function Register() {
 
             console.log(response.data);
 
-            if (response.data === "Registration successful") {
+            if (response.data.toLowerCase().includes("successful")) {
                 setIsSuccess(true);
-                setMessage("Registration successful! Redirecting...");
+                setMessage("Registration Successful! Redirecting to Login...");
 
                 setTimeout(() => {
                     navigate("/login");
@@ -91,30 +97,41 @@ function Register() {
 
     return (
         <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#050816] via-[#0f172a] to-[#020617] flex items-center justify-center px-4">
+            {/* Grid Background */}
+            <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:45px_45px]" />
+
             {/* Glow Effects */}
             <div className="absolute top-[-180px] left-[-150px] h-[420px] w-[420px] rounded-full bg-indigo-500/30 blur-[140px]" />
             <div className="absolute bottom-[-180px] right-[-150px] h-[420px] w-[420px] rounded-full bg-cyan-500/20 blur-[150px]" />
             <div className="absolute top-1/2 left-1/2 h-[350px] w-[350px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-500/15 blur-[120px]" />
+            <div className="absolute top-1/4 right-1/4 h-80 w-80 rounded-full bg-pink-500/10 blur-[120px]" />
 
             <motion.div
                 initial={{ opacity: 0, y: 25 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45 }}
-                className="relative z-10 w-full max-w-md rounded-3xl border border-white/10 bg-white/5 backdrop-blur-2xl p-10 shadow-[0_0_60px_rgba(99,102,241,0.25)]"
+                whileHover={{ scale: 1.01 }}
+                className="relative z-10 w-full max-w-lg rounded-[32px] border border-white/10 bg-white/5 backdrop-blur-2xl p-12 shadow-[0_20px_80px_rgba(79,70,229,0.35)]"
             >
-                <form onSubmit={handleRegister} className="space-y-4">
+                <form onSubmit={handleRegister} className="space-y-6">
                     {/* Logo */}
                     <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-500 to-cyan-500 shadow-lg shadow-indigo-500/30">
-                        <span className="text-3xl font-bold text-white">P</span>
+                        <span className="text-3xl font-extrabold text-white tracking-wider">
+                            {"</>"}
+                        </span>
                     </div>
 
                     {/* Heading */}
                     <div className="text-center mb-8">
-                        <h1 className="text-4xl font-extrabold text-white">
+                        <h1 className="text-5xl font-black text-white tracking-tight">
                             Create Account
                         </h1>
-                        <p className="mt-2 text-zinc-400">
-                            Join PolyCode and level up your coding journey.
+                        <p className="mt-3 text-zinc-400 text-lg">
+                            Join{" "}
+                            <span className="text-indigo-400 font-semibold">
+                                PolyCode
+                            </span>{" "}
+                            and start your competitive programming journey.
                         </p>
                     </div>
 
@@ -124,29 +141,48 @@ function Register() {
                     </div>
 
                     {/* Inputs */}
-                    <input
-                        type="text"
-                        placeholder="Enter Username"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        className="w-full rounded-xl border border-zinc-700 bg-zinc-900/70 px-4 py-3.5 text-white placeholder:text-zinc-500 transition-all duration-300 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 hover:border-indigo-400"
-                    />
-
-                    <input
-                        type="email"
-                        placeholder="Enter Email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full rounded-xl border border-zinc-700 bg-zinc-900/70 px-4 py-3.5 text-white placeholder:text-zinc-500 transition-all duration-300 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 hover:border-indigo-400"
-                    />
+                    <div className="relative">
+                        <FaUser className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" />
+                        <input
+                            type="text"
+                            placeholder="Username"
+                            value={username}
+                            disabled={loading}
+                            onChange={(e) => {
+                                setUsername(e.target.value);
+                                setMessage("");
+                            }}
+                            className="w-full rounded-xl border border-zinc-700 bg-zinc-900/70 pl-12 pr-4 py-4 text-white placeholder:text-zinc-500 transition-all duration-300 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 hover:border-indigo-400 focus:shadow-[0_0_20px_rgba(99,102,241,0.25)]"
+                        />
+                    </div>
 
                     <div className="relative">
+                        <FaEnvelope className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" />
+                        <input
+                            type="email"
+                            placeholder="Email"
+                            value={email}
+                            disabled={loading}
+                            onChange={(e) => {
+                                setEmail(e.target.value);
+                                setMessage("");
+                            }}
+                            className="w-full rounded-xl border border-zinc-700 bg-zinc-900/70 pl-12 pr-4 py-4 text-white placeholder:text-zinc-500 transition-all duration-300 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 hover:border-indigo-400 focus:shadow-[0_0_20px_rgba(99,102,241,0.25)]"
+                        />
+                    </div>
+
+                    <div className="relative">
+                        <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" />
                         <input
                             type={showPassword ? "text" : "password"}
-                            placeholder="Enter Password"
+                            placeholder="Password"
                             value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            className="w-full rounded-xl border border-zinc-700 bg-zinc-900/70 px-4 py-3.5 text-white placeholder:text-zinc-500 transition-all duration-300 outline-none pr-12 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 hover:border-indigo-400"
+                            disabled={loading}
+                            onChange={(e) => {
+                                setPassword(e.target.value);
+                                setMessage("");
+                            }}
+                            className="w-full rounded-xl border border-zinc-700 bg-zinc-900/70 pl-12 pr-12 py-4 text-white placeholder:text-zinc-500 transition-all duration-300 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 hover:border-indigo-400 focus:shadow-[0_0_20px_rgba(99,102,241,0.25)]"
                         />
                         <button
                             type="button"
@@ -161,7 +197,7 @@ function Register() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="group w-full rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 py-3.5 font-semibold text-white transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(99,102,241,0.6)] active:scale-95 disabled:opacity-50"
+                        className="group relative w-full overflow-hidden rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 py-4 font-bold text-white transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_35px_rgba(99,102,241,0.6)] active:scale-95 disabled:opacity-50"
                     >
                         {loading ? (
                             <div className="flex items-center justify-center gap-3">
@@ -169,21 +205,25 @@ function Register() {
                                 Creating Account...
                             </div>
                         ) : (
-                            "Create Account"
+                            "Create Your Account →"
                         )}
                     </button>
 
                     {/* Success / Error Message */}
                     {message && (
-                        <div
-                            className={`rounded-xl border p-3 text-center font-medium transition-all ${
+                        <motion.div
+                            initial={{ opacity: 0, y: -10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3 }}
+                            className={`rounded-xl border px-4 py-3 text-center font-semibold ${
                                 isSuccess
-                                    ? "border-green-500/30 bg-green-500/10 text-green-400"
-                                    : "border-red-500/30 bg-red-500/10 text-red-400"
+                                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                                    : "border-red-500/40 bg-red-500/10 text-red-400"
                             }`}
                         >
+                            {isSuccess ? "✅ " : "⚠️ "}
                             {message}
-                        </div>
+                        </motion.div>
                     )}
 
                     {/* Login Link */}
@@ -191,16 +231,21 @@ function Register() {
                         Already have an account?
                         <Link
                             to="/login"
-                            className="ml-2 font-semibold text-indigo-400 hover:text-indigo-300 transition"
+                            className="ml-2 font-bold text-indigo-400 hover:text-cyan-400 transition duration-300"
                         >
-                            Sign In
+                            Sign In →
                         </Link>
                     </p>
 
                     {/* Footer */}
-                    <p className="mt-6 text-center text-xs text-zinc-500">
-                        Secure authentication powered by PolyCode
-                    </p>
+                    <div className="mt-8 text-center">
+                        <p className="text-sm text-zinc-500">
+                            Build • Learn • Compete
+                        </p>
+                        <p className="mt-1 text-xs text-zinc-600">
+                            Powered by AI
+                        </p>
+                    </div>
                 </form>
             </motion.div>
         </div>
