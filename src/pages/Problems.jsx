@@ -9,6 +9,7 @@ function Problems() {
 
     const [difficulty, setDifficulty] = useState("");
     const [topic, setTopic] = useState("");
+    const [search, setSearch] = useState("");
 
     const [remainingAttempts, setRemainingAttempts] = useState(
         Number(localStorage.getItem("remainingAttempts") || 3)
@@ -106,6 +107,23 @@ function Problems() {
     };
 
     // =========================
+    // FILTER LOGIC
+    // =========================
+
+    const filteredProblems = problems.filter((problem) => {
+        const searchText = search.toLowerCase().trim();
+
+        if (!searchText) return true;
+
+        return (
+            problem.title?.toLowerCase().includes(searchText) ||
+            problem.description?.toLowerCase().includes(searchText) ||
+            problem.difficulty?.toLowerCase().includes(searchText) ||
+            problem.topic?.toLowerCase().includes(searchText)
+        );
+    });
+
+    // =========================
     // LOADING
     // =========================
 
@@ -186,6 +204,9 @@ function Problems() {
                         <p className="mt-2 text-zinc-400">
                             Choose a problem and start coding.
                         </p>
+                        <p className="mt-2 text-zinc-400">
+                            Showing {filteredProblems.length} problem{filteredProblems.length !== 1 ? "s" : ""}
+                        </p>
                     </div>
 
                     {/* FILTERS */}
@@ -193,8 +214,15 @@ function Problems() {
                         <div className="flex flex-col gap-4 md:flex-row">
                             <input
                                 type="text"
-                                placeholder="🔍 Search Problems"
-                                className="w-full rounded-xl border border-zinc-700 bg-zinc-900/70 px-5 py-3 text-white placeholder:text-zinc-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20"
+                                placeholder="🔍 Search Problems..."
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Escape") {
+                                        setSearch("");
+                                    }
+                                }}
+                                className="w-full rounded-xl border border-zinc-700 bg-zinc-900/70 px-5 py-3 text-white placeholder:text-zinc-500 outline-none transition-all duration-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20"
                             />
 
                             <select
@@ -225,7 +253,7 @@ function Problems() {
                     </div>
 
                     {/* EMPTY */}
-                    {problems.length === 0 && (
+                    {filteredProblems.length === 0 && (
                         <div className="rounded-2xl border border-zinc-700 bg-white/5 p-10 text-center">
                             <p className="text-xl">📭 No problems match your filters.</p>
                             <p className="mt-2 text-zinc-400">
@@ -236,7 +264,7 @@ function Problems() {
 
                     {/* LIST */}
                     <div className="space-y-5">
-                        {problems.map((problem) => (
+                        {filteredProblems.map((problem) => (
                             <Link key={problem.id} to={`/problems/${problem.id}`}>
                                 <motion.div
                                     whileHover={{ y: -5, scale: 1.01 }}
