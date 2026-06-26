@@ -151,9 +151,11 @@ function Problems() {
                 {/* NAVBAR */}
                 <div className="sticky top-0 z-50 flex items-center justify-between px-8 py-5 border-b border-white/10 bg-white/5 backdrop-blur-xl">
                     <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 font-bold">
-                            PC
-                        </div>
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 shadow-lg shadow-indigo-500/30">
+    <span className="text-lg font-bold text-white">
+        {"</>"}
+    </span>
+</div>
                         <div>
                             <h1 className="text-2xl font-black">PolyCode</h1>
                             <p className="text-xs text-zinc-400">AI Coding Platform</p>
