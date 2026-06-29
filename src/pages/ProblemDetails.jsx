@@ -636,7 +636,7 @@ function ProblemDetails() {
                         <div
     className="rounded-2xl overflow-hidden border border-white/5"
     style={{
-        height: `calc(100% - ${outputHeight}px - 70px)`
+        height: `calc(100% - ${outputHeight}px - 46px)`
     }}
 >
                             <Editor
@@ -666,20 +666,31 @@ function ProblemDetails() {
                         {/* VERTICAL RESIZE HANDLE */}
                         <div
                             onMouseDown={startResize}
-                            className="h-6 cursor-row-resize flex items-center justify-center my-2 group"
+                            className="h-2 cursor-row-resize flex items-center justify-center group"
                         >
-                            <div className="w-16 h-1.5 rounded-full bg-white/10 transition-all duration-300 group-hover:bg-indigo-400 group-hover:w-24 group-hover:shadow-[0_0_15px_rgba(99,102,241,0.5)]" />
-                        </div>
+                            <div
+    className="
+        w-14
+        h-1
+        rounded-full
+        bg-white/15
+        transition-all
+        duration-300
+        group-hover:bg-indigo-400
+        group-hover:w-20
+    "
+/>
 
                         {/* CONSOLE AREA */}
                        <div
     className="flex flex-col flex-shrink-0"
     style={{
-        height: outputHeight
+        minHeight: outputHeight,
+    maxHeight: outputHeight
     }}
 >
                             {/* CONSOLE TABS */}
-                            <div className="flex gap-3 mb-4">
+                            <div className="flex gap-3 mb-2">
                                 <button
                                     onClick={() => setActiveConsole("run")}
                                     className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 ${
@@ -715,7 +726,7 @@ function ProblemDetails() {
                             {/* CONSOLE CONTENT */}
                             <div className="flex-grow overflow-y-auto custom-scrollbar">
                                 {activeConsole === "review" && review ? (
-                                    <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-6 h-full">
+                                    <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-4 h-full">
                                         <h3 className="text-xl font-bold text-purple-400 mb-4 tracking-tight">✨ AI Analysis</h3>
                                         <div className="text-gray-300 leading-9 text-lg whitespace-pre-wrap">
                                             {review}
@@ -723,7 +734,7 @@ function ProblemDetails() {
                                     </div>
                                 ) : (
                                     <div
-                                        className={`font-mono text-base p-6 rounded-2xl h-full whitespace-pre-wrap bg-[#0B1220] border border-white/10 ${
+                                        className={`font-mono text-base p-4 rounded-2xl h-full whitespace-pre-wrap bg-[#0B1220] border border-white/10 ${
                                             activeConsole === "run"
                                                 ? getStatusColor(runResult)
                                                 : activeConsole === "submit"
