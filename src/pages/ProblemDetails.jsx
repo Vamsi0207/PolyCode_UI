@@ -44,7 +44,7 @@ function ProblemDetails() {
     const [error, setError] = useState("");
     
     // Resize States
-    const [outputHeight, setOutputHeight] = useState(200);
+    const [outputHeight, setOutputHeight] = useState(260);
     const [leftWidth, setLeftWidth] = useState(42); // Initial left panel width percentage
 
     const [activeConsole, setActiveConsole] = useState("run");
@@ -283,8 +283,8 @@ function ProblemDetails() {
             const newHeight = startHeight - delta;
             setOutputHeight(
                 Math.max(
-                    120,
-                    Math.min(newHeight, window.innerHeight * 0.6)
+                    150,
+                    Math.min(newHeight, window.innerHeight * 0.45)
                 )
             );
         };
@@ -633,7 +633,12 @@ function ProblemDetails() {
                         </div>
 
                         {/* MONACO EDITOR */}
-                        <div className="flex-1 rounded-2xl overflow-hidden border border-white/5 min-h-[350px]">
+                        <div
+    className="rounded-2xl overflow-hidden border border-white/5"
+    style={{
+        height: `calc(100% - ${`outputHeight}px - 70px)`
+    }}
+>
                             <Editor
                                 height="100%"
                                 theme="polycode-dark"
@@ -667,10 +672,12 @@ function ProblemDetails() {
                         </div>
 
                         {/* CONSOLE AREA */}
-                        <div
-                            style={{ height: `${outputHeight}px` }}
-                            className="flex flex-col overflow-hidden"
-                        >
+                       <div
+    className="flex flex-col flex-shrink-0"
+    style={{
+        height: outputHeight
+    }}
+>
                             {/* CONSOLE TABS */}
                             <div className="flex gap-3 mb-4">
                                 <button
