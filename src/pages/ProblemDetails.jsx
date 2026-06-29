@@ -42,7 +42,7 @@ function ProblemDetails() {
     const [submissionId, setSubmissionId] = useState(null);
     const [running, setRunning] = useState(false);
     const [error, setError] = useState("");
-    const [outputHeight, setOutputHeight] = useState(250);
+    const [outputHeight, setOutputHeight] = useState(280);
     const [activeConsole, setActiveConsole] = useState("run");
     const [reviewUsed, setReviewUsed] = useState(false);
 
@@ -212,6 +212,23 @@ function ProblemDetails() {
     };
 
     // =========================
+    // MONACO THEME INIT
+    // =========================
+    const handleEditorWillMount = (monaco) => {
+        monaco.editor.defineTheme("polycode-dark", {
+            base: "vs-dark",
+            inherit: true,
+            rules: [],
+            colors: {
+                "editor.background": "#111827",
+                "editor.lineHighlightBackground": "#1E293B",
+                "editor.selectionBackground": "#312E81",
+                "editorCursor.foreground": "#818CF8"
+            }
+        });
+    };
+
+    // =========================
     // FORMATTERS & HELPERS
     // =========================
     const getStatusColor = (text) => {
@@ -298,7 +315,7 @@ function ProblemDetails() {
                 height: 8px;
             }
             ::-webkit-scrollbar-track {
-                background: #0B1120;
+                background: transparent;
             }
             ::-webkit-scrollbar-thumb {
                 background: #374151;
@@ -306,6 +323,9 @@ function ProblemDetails() {
             }
             ::-webkit-scrollbar-thumb:hover {
                 background: #4B5563;
+            }
+            .custom-scrollbar {
+                padding-right: 8px;
             }
         `}</style>
     );
@@ -315,15 +335,15 @@ function ProblemDetails() {
     // =========================
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#0B1120] text-white flex items-center justify-center relative overflow-hidden">
+            <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#050816] via-[#0f172a] to-[#020617] text-white flex items-center justify-center">
                 <ScrollbarStyles />
                 <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:45px_45px]" />
                 <div className="absolute top-[-180px] left-[-150px] h-[420px] w-[420px] rounded-full bg-indigo-500/20 blur-[140px]" />
-                <div className="absolute bottom-[-180px] right-[-150px] h-[420px] w-[420px] rounded-full bg-cyan-500/15 blur-[150px]" />
+                <div className="absolute bottom-[-180px] right-[-150px] h-[420px] w-[420px] rounded-full bg-cyan-500/20 blur-[140px]" />
                 
                 <div className="flex flex-col items-center relative z-10">
-                    <div className="h-14 w-14 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin" />
-                    <p className="mt-5 text-gray-400">Loading Problem...</p>
+                    <div className="h-14 w-14 rounded-full border-4 border-indigo-500 border-t-transparent animate-spin" />
+                    <p className="mt-5 text-gray-400 font-bold tracking-wide">Loading Problem...</p>
                 </div>
             </div>
         );
@@ -331,10 +351,10 @@ function ProblemDetails() {
 
     if (!problem) {
         return (
-            <div className="min-h-screen bg-[#0B1120] text-white flex items-center justify-center relative overflow-hidden">
+            <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#050816] via-[#0f172a] to-[#020617] text-white flex items-center justify-center">
                 <ScrollbarStyles />
                 <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:45px_45px]" />
-                Failed To Load Problem
+                <div className="relative z-10 text-2xl font-bold tracking-tight">Failed To Load Problem</div>
             </div>
         );
     }
@@ -343,7 +363,7 @@ function ProblemDetails() {
     // MAIN UI
     // =========================
     return (
-        <div className="relative min-h-screen bg-[#0B1120] text-white overflow-hidden">
+        <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#050816] via-[#0f172a] to-[#020617] text-white">
             <ScrollbarStyles />
             
             {/* Grid */}
@@ -351,40 +371,18 @@ function ProblemDetails() {
             
             {/* Glow */}
             <div className="absolute top-[-180px] left-[-150px] h-[420px] w-[420px] rounded-full bg-indigo-500/20 blur-[140px]" />
-            <div className="absolute bottom-[-180px] right-[-150px] h-[420px] w-[420px] rounded-full bg-cyan-500/15 blur-[150px]" />
+            <div className="absolute bottom-[-180px] right-[-150px] h-[420px] w-[420px] rounded-full bg-cyan-500/20 blur-[140px]" />
 
             <div className="relative z-10 h-screen flex flex-col">
-                {/* TOP BAR */}
-                <div className="sticky top-0 z-50 flex items-center justify-between px-8 py-5 bg-[#111827]/80 backdrop-blur-xl border-b border-white/10">
+                {/* NAVBAR */}
+                <div className="sticky top-0 z-50 flex items-center justify-between px-8 py-5 border-b border-white/10 bg-white/5 backdrop-blur-xl">
                     <div className="flex items-center gap-6">
                         <button
                             onClick={() => navigate("/problems")}
-                            className="text-gray-400 hover:text-white transition flex items-center gap-2"
+                            className="text-gray-400 hover:text-white transition font-semibold flex items-center gap-2"
                         >
-                            ← Problems
+                            ← Back to Problems
                         </button>
-
-                        <div>
-                            <h1 className="text-3xl font-black tracking-tight">{problem.title}</h1>
-                            <div className="flex items-center gap-3 mt-2">
-                                <span className={`
-                                    px-3 py-1 rounded-full text-xs font-semibold border
-                                    ${problem.difficulty === "EASY"
-                                        ? "bg-green-500/15 text-green-400 border-green-500/30"
-                                        : problem.difficulty === "MEDIUM"
-                                            ? "bg-yellow-500/15 text-yellow-300 border-yellow-500/30"
-                                            : "bg-red-500/15 text-red-400 border-red-500/30"
-                                    }
-                                `}>
-                                    {problem.difficulty}
-                                </span>
-                                {problem.topic && (
-                                    <span className="px-3 py-1 rounded-full bg-zinc-800 text-gray-300 text-xs border border-white/10">
-                                        {problem.topic}
-                                    </span>
-                                )}
-                            </div>
-                        </div>
                     </div>
 
                     <div className="flex gap-4">
@@ -393,10 +391,10 @@ function ProblemDetails() {
                             onClick={handleReview}
                             disabled={!canReview || reviewing || running || submitting}
                             className={`
-                                px-5 py-2 rounded-lg font-semibold transition-all duration-300
+                                rounded-xl px-6 py-2.5 font-bold transition-all duration-300
                                 ${canReview
-                                    ? "bg-gradient-to-r from-purple-500 to-fuchsia-500 text-white hover:-translate-y-1 hover:shadow-[0_10px_40px_rgba(0,0,0,.35)] hover:scale-[1.02] active:scale-95 shadow-lg shadow-purple-500/20"
-                                    : "bg-zinc-800 text-gray-500 cursor-not-allowed border border-white/10"
+                                    ? "bg-gradient-to-r from-purple-500 to-fuchsia-500 text-white hover:scale-[1.02] hover:shadow-lg active:scale-95 shadow-purple-500/20"
+                                    : "bg-white/5 border border-white/10 text-gray-500 cursor-not-allowed"
                                 }
                             `}
                         >
@@ -408,10 +406,10 @@ function ProblemDetails() {
                             onClick={handleRunCode}
                             disabled={running || submitting}
                             className={`
-                                px-5 py-2 rounded-lg font-semibold transition-all duration-300
+                                rounded-xl px-6 py-2.5 font-bold transition-all duration-300
                                 ${running || submitting
-                                    ? "bg-zinc-800 text-gray-500 cursor-not-allowed border border-white/10"
-                                    : "bg-gradient-to-r from-green-500 to-emerald-500 text-white hover:-translate-y-1 hover:shadow-[0_10px_40px_rgba(0,0,0,.35)] hover:scale-[1.02] active:scale-95 shadow-lg shadow-green-500/20"
+                                    ? "bg-white/5 border border-white/10 text-gray-500 cursor-not-allowed"
+                                    : "bg-gradient-to-r from-green-500 to-emerald-500 text-white hover:scale-[1.02] hover:shadow-lg active:scale-95 shadow-green-500/20"
                                 }
                             `}
                         >
@@ -423,10 +421,10 @@ function ProblemDetails() {
                             onClick={handleSubmit}
                             disabled={submitting || running}
                             className={`
-                                px-5 py-2 rounded-lg font-semibold transition-all duration-300
+                                rounded-xl px-6 py-2.5 font-bold transition-all duration-300
                                 ${submitting || running
-                                    ? "bg-zinc-800 text-gray-500 cursor-not-allowed border border-white/10"
-                                    : "bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 text-white hover:-translate-y-1 hover:shadow-[0_10px_40px_rgba(0,0,0,.35)] hover:scale-[1.02] active:scale-95 shadow-lg shadow-indigo-500/20"
+                                    ? "bg-white/5 border border-white/10 text-gray-500 cursor-not-allowed"
+                                    : "bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 text-white hover:scale-[1.02] hover:shadow-lg active:scale-95 shadow-indigo-500/20"
                                 }
                             `}
                         >
@@ -436,208 +434,257 @@ function ProblemDetails() {
                 </div>
 
                 {/* MAIN CONTENT */}
-                <div className="grid grid-cols-[45%_55%] flex-grow overflow-hidden bg-transparent">
+                <div className="max-w-[1700px] mx-auto px-8 py-8 w-full flex-grow grid grid-cols-[45%_55%] gap-8 overflow-hidden">
                     
                     {/* LEFT PANEL */}
-                    <div className="overflow-y-auto border-r border-white/10 px-8 py-8 bg-transparent h-full space-y-6 custom-scrollbar">
+                    <div className="overflow-y-auto custom-scrollbar h-full">
+                        
+                        {/* PROBLEM HEADER */}
+                        <div className="mb-8 pl-2">
+                            <h1 className="text-5xl font-black">{problem.title}</h1>
+                            <p className="mt-3 text-zinc-400 text-lg">
+                                Solve the problem using the editor on the right.
+                            </p>
+                            <div className="mt-5 flex gap-3">
+                                <span className={`
+                                    px-4 py-1.5 rounded-xl text-sm font-bold border
+                                    ${problem.difficulty === "EASY"
+                                        ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                                        : problem.difficulty === "MEDIUM"
+                                            ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                                            : "bg-rose-500/15 text-rose-400 border-rose-500/30"
+                                    }
+                                `}>
+                                    {problem.difficulty}
+                                </span>
+                                {problem.topic && (
+                                    <span className="px-4 py-1.5 rounded-xl bg-white/5 border border-white/10 text-gray-300 text-sm font-bold">
+                                        {problem.topic}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+
                         {error && (
-                            <div className="bg-red-900/30 border border-red-700 text-red-200 p-4 rounded-xl mb-6">
+                            <div className="bg-red-900/30 border border-red-700 text-red-200 p-4 rounded-2xl mb-6">
                                 {error}
                             </div>
                         )}
 
-                        {/* DESCRIPTION */}
-                        <div className="bg-[#111827]/85 backdrop-blur-sm rounded-2xl border border-white/10 p-7 shadow-[0_10px_40px_rgba(0,0,0,.35)] transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500/30">
-                            <h2 className="text-xl font-bold flex items-center gap-3 mb-5">
-                                📖 Description
-                            </h2>
-                            <div className="text-gray-300 leading-8 text-lg whitespace-pre-wrap">
-                                {formattedDescription}
+                        {/* ONE LARGE CARD FOR CONTENT */}
+                        <div className="rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl p-10 transition-all duration-300 hover:border-indigo-400 hover:shadow-[0_0_35px_rgba(99,102,241,0.3)]">
+                            
+                            {/* DESCRIPTION */}
+                            <div>
+                                <h2 className="text-2xl font-bold tracking-tight mb-5">Description</h2>
+                                <div className="text-gray-300 leading-9 text-lg whitespace-pre-wrap">
+                                    {formattedDescription}
+                                </div>
                             </div>
-                        </div>
 
-                        {/* CONSTRAINTS */}
-                        <div className="bg-[#111827]/85 backdrop-blur-sm rounded-2xl border border-white/10 p-7 shadow-[0_10px_40px_rgba(0,0,0,.35)] transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500/30">
-                            <h2 className="text-xl font-bold flex items-center gap-3 mb-5">
-                                ⚡ Constraints
-                            </h2>
-                            <ul className="list-disc pl-6 space-y-2 text-gray-300 text-lg">
-                                {formattedConstraints
-                                    ?.split("\n")
-                                    ?.filter((line) => line.trim())
-                                    ?.map((line, index) => (
-                                        <li key={index}>{line}</li>
+                            <hr className="my-10 border-white/10"/>
+
+                            {/* CONSTRAINTS */}
+                            <div>
+                                <h2 className="text-2xl font-bold tracking-tight mb-5">Constraints</h2>
+                                <ul className="list-disc pl-6 space-y-2 text-gray-300 text-lg leading-9">
+                                    {formattedConstraints
+                                        ?.split("\n")
+                                        ?.filter((line) => line.trim())
+                                        ?.map((line, index) => (
+                                            <li key={index}>{line}</li>
+                                        ))}
+                                </ul>
+                            </div>
+
+                            <hr className="my-10 border-white/10"/>
+
+                            {/* INPUT FORMAT */}
+                            <div>
+                                <h2 className="text-2xl font-bold tracking-tight mb-5">Input Format</h2>
+                                <div className="text-gray-300 whitespace-pre-wrap leading-9 text-lg">
+                                    {decodeText(problem.inputFormat)}
+                                </div>
+                            </div>
+
+                            <hr className="my-10 border-white/10"/>
+
+                            {/* OUTPUT FORMAT */}
+                            <div>
+                                <h2 className="text-2xl font-bold tracking-tight mb-5">Output Format</h2>
+                                <div className="text-gray-300 whitespace-pre-wrap leading-9 text-lg">
+                                    {decodeText(problem.outputFormat)}
+                                </div>
+                            </div>
+
+                            <hr className="my-10 border-white/10"/>
+
+                            {/* EXAMPLES */}
+                            <div>
+                                <h2 className="text-2xl font-bold tracking-tight mb-8">Examples</h2>
+                                <div className="space-y-10">
+                                    {problem?.examples?.map((example, index) => (
+                                        <div key={index}>
+                                            <h3 className="text-xl font-bold text-white mb-5">
+                                                Example {index + 1}
+                                            </h3>
+                                            <div className="mb-6">
+                                                <p className="font-semibold text-gray-400 mb-3">Input</p>
+                                                <pre className="bg-[#0B1220] border border-white/10 p-5 rounded-2xl whitespace-pre-wrap overflow-x-auto text-gray-300 text-lg">
+                                                    {example.input}
+                                                </pre>
+                                            </div>
+                                            <div>
+                                                <p className="font-semibold text-gray-400 mb-3">Output</p>
+                                                <pre className="bg-[#0B1220] border border-white/10 p-5 rounded-2xl whitespace-pre-wrap overflow-x-auto text-gray-300 text-lg">
+                                                    {example.output}
+                                                </pre>
+                                            </div>
+                                        </div>
                                     ))}
-                            </ul>
-                        </div>
-
-                        {/* INPUT FORMAT */}
-                        <div className="bg-[#111827]/85 backdrop-blur-sm rounded-2xl border border-white/10 p-7 shadow-[0_10px_40px_rgba(0,0,0,.35)] transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500/30">
-                            <h2 className="text-xl font-bold flex items-center gap-3 mb-5">
-                                📥 Input Format
-                            </h2>
-                            <div className="text-gray-300 whitespace-pre-wrap leading-8 text-lg">
-                                {decodeText(problem.inputFormat)}
+                                </div>
                             </div>
-                        </div>
 
-                        {/* OUTPUT FORMAT */}
-                        <div className="bg-[#111827]/85 backdrop-blur-sm rounded-2xl border border-white/10 p-7 shadow-[0_10px_40px_rgba(0,0,0,.35)] transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500/30">
-                            <h2 className="text-xl font-bold flex items-center gap-3 mb-5">
-                                📤 Output Format
-                            </h2>
-                            <div className="text-gray-300 whitespace-pre-wrap leading-8 text-lg">
-                                {decodeText(problem.outputFormat)}
-                            </div>
-                        </div>
-
-                        {/* EXAMPLES */}
-                        <div className="bg-[#111827]/85 backdrop-blur-sm rounded-2xl border border-white/10 p-7 shadow-[0_10px_40px_rgba(0,0,0,.35)] transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500/30">
-                            <div className="space-y-8">
-                                {problem?.examples?.map((example, index) => (
-                                    <div key={index}>
-                                        <h2 className="text-xl font-bold flex items-center gap-3 mb-5 text-white">
-                                            🧪 Example {index + 1}
-                                        </h2>
-                                        <div className="mb-5">
-                                            <p className="font-semibold text-gray-400 mb-2">Input</p>
-                                            <pre className="bg-[#0F172A] border border-white/10 p-4 rounded-xl whitespace-pre-wrap overflow-x-auto text-gray-300 shadow-inner">
-                                                {example.input}
-                                            </pre>
-                                        </div>
-                                        <div>
-                                            <p className="font-semibold text-gray-400 mb-2">Output</p>
-                                            <pre className="bg-[#0F172A] border border-white/10 p-4 rounded-xl whitespace-pre-wrap overflow-x-auto text-gray-300 shadow-inner">
-                                                {example.output}
-                                            </pre>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
                         </div>
                     </div>
 
-                    {/* RIGHT PANEL */}
-                    <div className="flex flex-col h-full overflow-hidden bg-transparent p-4 pb-4">
+                    {/* RIGHT PANEL: EDITOR + CONSOLE */}
+                    <div className="flex flex-col h-full rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl p-5 transition-all duration-300 hover:border-indigo-400 hover:shadow-[0_0_35px_rgba(99,102,241,0.3)]">
                         
-                        {/* EDITOR CONTAINER */}
-                        <div className="bg-[#111827]/90 backdrop-blur-xl rounded-3xl border border-white/10 p-3 shadow-[0_20px_60px_rgba(0,0,0,.45)] flex flex-col flex-grow min-h-0 transition-all duration-300">
-                            {/* EDITOR TOOLBAR */}
-                            <div className="flex items-center justify-between px-4 py-2 rounded-xl bg-[#0F172A] border border-white/10 mb-3 shadow-inner">
-                                <span className="text-blue-300 font-mono text-sm">
-                                    {language === "JAVA" ? "Main.java" : "main.cpp"}
-                                </span>
-                                <select
-                                    value={language}
-                                    onChange={handleLanguageChange}
-                                    className="bg-transparent text-gray-300 text-sm focus:outline-none cursor-pointer font-semibold"
+                        {/* EDITOR TOOLBAR */}
+                        <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#0B1220] px-5 py-3 mb-4">
+                            <span className="text-indigo-400 font-mono font-bold tracking-wide">
+                                {language === "JAVA" ? "Main.java" : "main.cpp"}
+                            </span>
+                            <select
+                                value={language}
+                                onChange={handleLanguageChange}
+                                className="bg-transparent text-gray-300 text-sm focus:outline-none cursor-pointer font-bold tracking-wide"
+                            >
+                                <option value="JAVA" className="bg-[#0B1220]">Java</option>
+                                <option value="CPP" className="bg-[#0B1220]">C++</option>
+                            </select>
+                        </div>
+
+                        {/* MONACO EDITOR */}
+                        <div style={{ height: `calc(100% - ${outputHeight}px - 80px)` }} className="rounded-2xl overflow-hidden border border-white/5">
+                            <Editor
+                                height="100%"
+                                theme="polycode-dark"
+                                language={language === "JAVA" ? "java" : "cpp"}
+                                value={code}
+                                onChange={(value) => setCode(value || "")}
+                                beforeMount={handleEditorWillMount}
+                                options={{
+                                    fontSize: 16,
+                                    lineHeight: 26,
+                                    fontFamily: "JetBrains Mono",
+                                    fontLigatures: true,
+                                    cursorBlinking: "smooth",
+                                    cursorSmoothCaretAnimation: "on",
+                                    padding: { top: 20 },
+                                    renderLineHighlight: "gutter",
+                                    renderLineHighlightOnlyWhenFocus: true,
+                                    automaticLayout: true,
+                                    scrollBeyondLastLine: false,
+                                    minimap: { enabled: false }
+                                }}
+                            />
+                        </div>
+
+                        {/* RESIZE HANDLE */}
+                        <div
+                            onMouseDown={startResize}
+                            className="h-6 cursor-row-resize flex items-center justify-center my-2 group"
+                        >
+                            <div className="w-16 h-1.5 rounded-full bg-white/10 transition-all duration-300 group-hover:bg-indigo-400 group-hover:w-24 group-hover:shadow-[0_0_15px_rgba(99,102,241,0.5)]" />
+                        </div>
+
+                        {/* CONSOLE AREA */}
+                        <div
+                            style={{ height: `${outputHeight}px` }}
+                            className="flex flex-col overflow-hidden"
+                        >
+                            {/* CONSOLE TABS */}
+                            <div className="flex gap-3 mb-4">
+                                <button
+                                    onClick={() => setActiveConsole("run")}
+                                    className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 ${
+                                        activeConsole === "run"
+                                            ? "bg-indigo-500 shadow-lg shadow-indigo-500/30 text-white"
+                                            : "bg-white/5 backdrop-blur text-gray-400 hover:bg-white/10"
+                                    }`}
                                 >
-                                    <option value="JAVA" className="bg-zinc-900">Java</option>
-                                    <option value="CPP" className="bg-zinc-900">C++</option>
-                                </select>
+                                    Run
+                                </button>
+                                <button
+                                    onClick={() => setActiveConsole("submit")}
+                                    className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 ${
+                                        activeConsole === "submit"
+                                            ? "bg-indigo-500 shadow-lg shadow-indigo-500/30 text-white"
+                                            : "bg-white/5 backdrop-blur text-gray-400 hover:bg-white/10"
+                                    }`}
+                                >
+                                    Submit
+                                </button>
+                                <button
+                                    onClick={() => setActiveConsole("review")}
+                                    className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 ${
+                                        activeConsole === "review"
+                                            ? "bg-indigo-500 shadow-lg shadow-indigo-500/30 text-white"
+                                            : "bg-white/5 backdrop-blur text-gray-400 hover:bg-white/10"
+                                    }`}
+                                >
+                                    AI Helper
+                                </button>
                             </div>
 
-                            {/* MONACO EDITOR */}
-                            <div style={{ height: `calc(100% - ${outputHeight}px - 20px)` }} className="rounded-xl overflow-hidden">
-                                <Editor
-                                    height="100%"
-                                    theme="vs-dark"
-                                    language={language === "JAVA" ? "java" : "cpp"}
-                                    value={code}
-                                    onChange={(value) => setCode(value || "")}
-                                    options={{
-                                        fontSize: 15,
-                                        lineHeight: 24,
-                                        fontFamily: "JetBrains Mono",
-                                        fontLigatures: true,
-                                        cursorBlinking: "smooth",
-                                        cursorSmoothCaretAnimation: "on",
-                                        padding: { top: 20 },
-                                        renderLineHighlight: "gutter",
-                                        renderLineHighlightOnlyWhenFocus: true,
-                                        automaticLayout: true,
-                                        scrollBeyondLastLine: false,
-                                        minimap: { enabled: false }
-                                    }}
-                                />
-                            </div>
-
-                            {/* RESIZE HANDLE */}
-                            <div
-                                onMouseDown={startResize}
-                                className="h-4 bg-transparent hover:bg-white/5 cursor-row-resize transition-all duration-300 flex items-center justify-center my-1 rounded"
-                            >
-                                <div className="w-20 h-1 rounded-full bg-zinc-600/50" />
-                            </div>
-
-                            {/* OUTPUT PANEL */}
-                            <div
-                                style={{ height: `${outputHeight}px` }}
-                                className="bg-[#111827]/90 backdrop-blur-xl border-t border-white/10 rounded-b-2xl p-4 overflow-y-auto custom-scrollbar shadow-inner"
-                            >
-                                {/* CONSOLE TABS */}
-                                <div className="flex gap-2 mb-4">
-                                    <button
-                                        onClick={() => setActiveConsole("run")}
-                                        className={`px-5 py-2 rounded-lg font-semibold text-sm transition-all duration-300 hover:scale-[1.02] active:scale-95 ${
+                            {/* CONSOLE CONTENT */}
+                            <div className="flex-grow overflow-y-auto custom-scrollbar">
+                                {activeConsole === "review" && review ? (
+                                    <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-6 h-full">
+                                        <h3 className="text-xl font-bold text-purple-400 mb-4 tracking-tight">✨ AI Analysis</h3>
+                                        <div className="text-gray-300 leading-9 text-lg whitespace-pre-wrap">
+                                            {review}
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div
+                                        className={`font-mono text-base p-6 rounded-2xl h-full whitespace-pre-wrap bg-[#0B1220] border border-white/10 ${
                                             activeConsole === "run"
-                                                ? "bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/20"
-                                                : "bg-[#0F172A] hover:bg-[#1E293B] text-gray-400 border border-white/5"
-                                        }`}
-                                    >
-                                        Run
-                                    </button>
-                                    <button
-                                        onClick={() => setActiveConsole("submit")}
-                                        className={`px-5 py-2 rounded-lg font-semibold text-sm transition-all duration-300 hover:scale-[1.02] active:scale-95 ${
-                                            activeConsole === "submit"
-                                                ? "bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/20"
-                                                : "bg-[#0F172A] hover:bg-[#1E293B] text-gray-400 border border-white/5"
-                                        }`}
-                                    >
-                                        Submit
-                                    </button>
-                                    <button
-                                        onClick={() => setActiveConsole("review")}
-                                        className={`px-5 py-2 rounded-lg font-semibold text-sm transition-all duration-300 hover:scale-[1.02] active:scale-95 ${
-                                            activeConsole === "review"
-                                                ? "bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/20"
-                                                : "bg-[#0F172A] hover:bg-[#1E293B] text-gray-400 border border-white/5"
-                                        }`}
-                                    >
-                                        AI Helper
-                                    </button>
-                                </div>
-
-                                {/* CONSOLE CONTENT */}
-                                <div>
-                                    {activeConsole === "review" && review ? (
-                                        <div className="bg-[#24163B]/90 backdrop-blur-lg border border-white/10 border-l-4 border-l-purple-500 rounded-2xl p-6 shadow-[0_10px_40px_rgba(0,0,0,.35)]">
-                                            <div className="text-purple-300 font-bold mb-3 flex items-center gap-2">
-                                                ✨ AI Analysis
-                                            </div>
-                                            <div className="text-gray-200 leading-relaxed whitespace-pre-wrap">
-                                                {review}
-                                            </div>
-                                        </div>
-                                    ) : (
-                                        <div
-                                            className={`font-mono text-sm p-4 rounded-xl min-h-[120px] whitespace-pre-wrap bg-[#0F172A]/50 border border-white/5 shadow-inner ${
-                                                activeConsole === "run"
-                                                    ? getStatusColor(runResult)
-                                                    : activeConsole === "submit"
-                                                        ? getStatusColor(result)
-                                                        : "text-gray-400"
-                                            }`}
-                                        >
-                                            {activeConsole === "run"
-                                                ? runResult || "Click Run to test your solution"
+                                                ? getStatusColor(runResult)
                                                 : activeConsole === "submit"
-                                                    ? result || "Click Submit to judge your solution"
-                                                    : review || "Use AI Helper after receiving a failed verdict."}
-                                        </div>
-                                    )}
-                                </div>
+                                                    ? getStatusColor(result)
+                                                    : "text-gray-400"
+                                        }`}
+                                    >
+                                        {activeConsole === "run" && !runResult && (
+                                            <div className="flex flex-col items-center justify-center h-full text-center opacity-70">
+                                                <span className="text-4xl mb-4">🚀</span>
+                                                <p className="text-gray-200 text-xl font-bold tracking-tight">Run your solution.</p>
+                                                <p className="mt-2 text-zinc-500 font-medium">Output will appear here.</p>
+                                            </div>
+                                        )}
+                                        {activeConsole === "submit" && !result && (
+                                            <div className="flex flex-col items-center justify-center h-full text-center opacity-70">
+                                                <span className="text-4xl mb-4">🏆</span>
+                                                <p className="text-gray-200 text-xl font-bold tracking-tight">Submit your solution.</p>
+                                                <p className="mt-2 text-zinc-500 font-medium">Final verdict will appear here.</p>
+                                            </div>
+                                        )}
+                                        {activeConsole === "review" && !review && (
+                                            <div className="flex flex-col items-center justify-center h-full text-center opacity-70">
+                                                <span className="text-4xl mb-4">🤖</span>
+                                                <p className="text-gray-200 text-xl font-bold tracking-tight">AI Helper</p>
+                                                <p className="mt-2 text-zinc-500 font-medium max-w-sm mx-auto">Use AI Helper after receiving a failed verdict to analyze your code.</p>
+                                            </div>
+                                        )}
+
+                                        {/* Print the actual result if it exists */}
+                                        {activeConsole === "run" && runResult && runResult}
+                                        {activeConsole === "submit" && result && result}
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
