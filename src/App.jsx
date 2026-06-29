@@ -15,6 +15,8 @@ from "./pages/ProblemDetails";
 
 import Submissions from "./pages/Submissions";
 
+import SubmissionDetails from "./pages/SubmissionDetails";
+
 import GenerateProblem from "./pages/GenerateProblem";
 
 import Dashboard from "./pages/Dashboard";
@@ -52,6 +54,11 @@ function App() {
     <Route
     path="/submissions"
     element={<Submissions />}
+/>
+
+    <Route
+    path="/submissions/:id"
+    element={<SubmissionDetails />}
 />
 
     <Route
