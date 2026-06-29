@@ -617,21 +617,6 @@ function ProblemDetails() {
                     {/* RIGHT PANEL: EDITOR + CONSOLE */}
                     <div className="flex flex-col h-full rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl p-5 overflow-hidden">
                         
-                        {/* EDITOR TOOLBAR */}
-                        <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#0B1220] px-5 py-3 mb-4">
-                            <span className="text-indigo-400 font-mono font-bold tracking-wide">
-                                {language === "JAVA" ? "Main.java" : "main.cpp"}
-                            </span>
-                            <select
-                                value={language}
-                                onChange={handleLanguageChange}
-                                className="bg-transparent text-gray-300 text-sm focus:outline-none cursor-pointer font-bold tracking-wide"
-                            >
-                                <option value="JAVA" className="bg-[#0B1220]">Java</option>
-                                <option value="CPP" className="bg-[#0B1220]">C++</option>
-                            </select>
-                        </div>
-
                         {/* MONACO EDITOR */}
                         <div
                             className="rounded-2xl overflow-hidden border border-white/5"
@@ -654,7 +639,7 @@ function ProblemDetails() {
                                     fontLigatures: true,
                                     cursorBlinking: "smooth",
                                     cursorSmoothCaretAnimation: "on",
-                                    padding: { top: 20 },
+                                    padding: { top: 8 },
                                     renderLineHighlight: "gutter",
                                     renderLineHighlightOnlyWhenFocus: true,
                                     automaticLayout: true,
@@ -691,37 +676,60 @@ function ProblemDetails() {
                             }}
                         >
                             {/* CONSOLE TABS */}
-                            <div className="flex gap-3 mb-2">
-                                <button
-                                    onClick={() => setActiveConsole("run")}
-                                    className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 ${
-                                        activeConsole === "run"
-                                            ? "bg-indigo-500 shadow-lg shadow-indigo-500/30 text-white"
-                                            : "bg-white/5 backdrop-blur text-gray-400 hover:bg-white/10"
-                                    }`}
+                            <div className="flex items-center justify-between mb-2">
+                                <div className="flex items-center gap-3">
+                                    <button
+                                        onClick={() => setActiveConsole("run")}
+                                        className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 ${
+                                            activeConsole === "run"
+                                                ? "bg-indigo-500 shadow-lg shadow-indigo-500/30 text-white"
+                                                : "bg-white/5 text-gray-400 hover:bg-white/10"
+                                        }`}
+                                    >
+                                        Run
+                                    </button>
+
+                                    <button
+                                        onClick={() => setActiveConsole("submit")}
+                                        className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 ${
+                                            activeConsole === "submit"
+                                                ? "bg-indigo-500 shadow-lg shadow-indigo-500/30 text-white"
+                                                : "bg-white/5 text-gray-400 hover:bg-white/10"
+                                        }`}
+                                    >
+                                        Submit
+                                    </button>
+
+                                    <button
+                                        onClick={() => setActiveConsole("review")}
+                                        className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 ${
+                                            activeConsole === "review"
+                                                ? "bg-indigo-500 shadow-lg shadow-indigo-500/30 text-white"
+                                                : "bg-white/5 text-gray-400 hover:bg-white/10"
+                                        }`}
+                                    >
+                                        AI Helper
+                                    </button>
+                                </div>
+
+                                <select
+                                    value={language}
+                                    onChange={handleLanguageChange}
+                                    className="
+                                        rounded-xl
+                                        border
+                                        border-white/10
+                                        bg-[#0B1220]
+                                        px-4
+                                        py-2
+                                        text-gray-300
+                                        font-semibold
+                                        outline-none
+                                    "
                                 >
-                                    Run
-                                </button>
-                                <button
-                                    onClick={() => setActiveConsole("submit")}
-                                    className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 ${
-                                        activeConsole === "submit"
-                                            ? "bg-indigo-500 shadow-lg shadow-indigo-500/30 text-white"
-                                            : "bg-white/5 backdrop-blur text-gray-400 hover:bg-white/10"
-                                    }`}
-                                >
-                                    Submit
-                                </button>
-                                <button
-                                    onClick={() => setActiveConsole("review")}
-                                    className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 ${
-                                        activeConsole === "review"
-                                            ? "bg-indigo-500 shadow-lg shadow-indigo-500/30 text-white"
-                                            : "bg-white/5 backdrop-blur text-gray-400 hover:bg-white/10"
-                                    }`}
-                                >
-                                    AI Helper
-                                </button>
+                                    <option value="JAVA">Java</option>
+                                    <option value="CPP">C++</option>
+                                </select>
                             </div>
 
                             {/* CONSOLE CONTENT */}
