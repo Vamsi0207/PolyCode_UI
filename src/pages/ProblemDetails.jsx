@@ -44,8 +44,8 @@ function ProblemDetails() {
     const [error, setError] = useState("");
     
     // Resize States
-    const [outputHeight, setOutputHeight] = useState(280);
-    const [leftWidth, setLeftWidth] = useState(45); // Initial left panel width percentage
+    const [outputHeight, setOutputHeight] = useState(200);
+    const [leftWidth, setLeftWidth] = useState(42); // Initial left panel width percentage
 
     const [activeConsole, setActiveConsole] = useState("run");
     const [reviewUsed, setReviewUsed] = useState(false);
@@ -472,28 +472,44 @@ function ProblemDetails() {
                         
                         {/* PROBLEM HEADER */}
                         <div className="mb-8 pl-2">
-                            <h1 className="text-5xl font-black">{problem.title}</h1>
-                            <p className="mt-3 text-zinc-400 text-lg">
-                                Solve the problem using the editor on the right.
-                            </p>
-                            <div className="mt-5 flex gap-3">
-                                <span className={`
-                                    px-4 py-1.5 rounded-xl text-sm font-bold border
-                                    ${problem.difficulty === "EASY"
-                                        ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
-                                        : problem.difficulty === "MEDIUM"
-                                            ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
-                                            : "bg-rose-500/15 text-rose-400 border-rose-500/30"
+                            <h1 className="text-5xl font-black">
+                                {problem.title}
+                            </h1>
+                            <div className="flex flex-wrap gap-3 mt-5">
+                                <span
+                                    className={`
+                                    px-4 py-2 rounded-full text-sm font-semibold
+                                    ${
+                                        problem.difficulty === "EASY"
+                                            ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                                            : problem.difficulty === "MEDIUM"
+                                            ? "bg-yellow-500/15 text-yellow-300 border border-yellow-500/30"
+                                            : "bg-red-500/15 text-red-400 border border-red-500/30"
                                     }
-                                `}>
+                                `}
+                                >
                                     {problem.difficulty}
                                 </span>
                                 {problem.topic && (
-                                    <span className="px-4 py-1.5 rounded-xl bg-white/5 border border-white/10 text-gray-300 text-sm font-bold">
+                                    <span
+                                        className="
+                                        px-4 py-2
+                                        rounded-full
+                                        bg-indigo-500/15
+                                        text-indigo-300
+                                        border
+                                        border-indigo-500/30
+                                        text-sm
+                                        font-semibold
+                                    "
+                                    >
                                         {problem.topic}
                                     </span>
                                 )}
                             </div>
+                            <p className="mt-6 text-zinc-400 text-lg">
+                                Solve the problem using the editor on the right.
+                            </p>
                         </div>
 
                         {error && (
@@ -585,7 +601,16 @@ function ProblemDetails() {
                         className="w-[8px] cursor-col-resize flex items-center justify-center group"
                     >
                         <div
-                            className="h-20 w-1 rounded-full bg-white/10 group-hover:bg-indigo-400 transition-all duration-300"
+                            className="
+                                h-full
+                                w-[2px]
+                                rounded-full
+                                bg-white/10
+                                transition-all
+                                duration-300
+                                group-hover:bg-indigo-400
+                                group-hover:shadow-[0_0_20px_rgba(99,102,241,.8)]
+                            "
                         />
                     </div>
 
@@ -608,7 +633,7 @@ function ProblemDetails() {
                         </div>
 
                         {/* MONACO EDITOR */}
-                        <div style={{ height: `calc(100% - ${outputHeight}px - 80px)` }} className="rounded-2xl overflow-hidden border border-white/5">
+                        <div className="flex-1 rounded-2xl overflow-hidden border border-white/5 min-h-[350px]">
                             <Editor
                                 height="100%"
                                 theme="polycode-dark"
