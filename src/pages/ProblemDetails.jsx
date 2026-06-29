@@ -44,8 +44,8 @@ function ProblemDetails() {
     const [error, setError] = useState("");
     
     // Resize States
-    const [outputHeight, setOutputHeight] = useState(260);
-    const [leftWidth, setLeftWidth] = useState(42); // Initial left panel width percentage
+    const [outputHeight, setOutputHeight] = useState(210);
+    const [leftWidth, setLeftWidth] = useState(30); // Initial left panel width percentage
 
     const [activeConsole, setActiveConsole] = useState("run");
     const [reviewUsed, setReviewUsed] = useState(false);
@@ -306,7 +306,7 @@ function ProblemDetails() {
         const onMouseMove = (event) => {
             const delta = event.clientX - startX;
             const percentage = startWidth + (delta / window.innerWidth) * 100;
-            setLeftWidth(Math.min(70, Math.max(30, percentage)));
+            setLeftWidth(Math.min(55, Math.max(20, percentage)));
         };
 
         const onMouseUp = () => {
@@ -615,7 +615,7 @@ function ProblemDetails() {
                     </div>
 
                     {/* RIGHT PANEL: EDITOR + CONSOLE */}
-                    <div className="flex flex-col h-full rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl p-5 transition-all duration-300 hover:border-indigo-400 hover:shadow-[0_0_35px_rgba(99,102,241,0.3)] overflow-hidden">
+                    <div className="flex flex-col h-full rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl p-5 overflow-hidden">
                         
                         {/* EDITOR TOOLBAR */}
                         <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#0B1220] px-5 py-3 mb-4">
@@ -634,11 +634,12 @@ function ProblemDetails() {
 
                         {/* MONACO EDITOR */}
                         <div
-    className="rounded-2xl overflow-hidden border border-white/5"
-    style={{
-        height: `calc(100% - ${outputHeight}px - 46px)`
-    }}
->
+                            className="rounded-2xl overflow-hidden border border-white/5"
+                            style={{
+                                flex: "1 1 auto",
+                                minHeight: 0
+                            }}
+                        >
                             <Editor
                                 height="100%"
                                 theme="polycode-dark"
@@ -669,26 +670,26 @@ function ProblemDetails() {
                             className="h-2 cursor-row-resize flex items-center justify-center group"
                         >
                             <div
-    className="
-        w-14
-        h-1
-        rounded-full
-        bg-white/15
-        transition-all
-        duration-300
-        group-hover:bg-indigo-400
-        group-hover:w-20
-    "
-/>
+                                className="
+                                    w-14
+                                    h-1
+                                    rounded-full
+                                    bg-white/15
+                                    transition-all
+                                    duration-300
+                                    group-hover:bg-indigo-400
+                                    group-hover:w-20
+                                "
+                            />
+                        </div>
 
                         {/* CONSOLE AREA */}
-                       <div
-    className="flex flex-col flex-shrink-0"
-    style={{
-        minHeight: outputHeight,
-    maxHeight: outputHeight
-    }}
->
+                        <div
+                            className="flex flex-col flex-shrink-0"
+                            style={{
+                                height: outputHeight
+                            }}
+                        >
                             {/* CONSOLE TABS */}
                             <div className="flex gap-3 mb-2">
                                 <button
