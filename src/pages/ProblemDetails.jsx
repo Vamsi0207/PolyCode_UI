@@ -636,7 +636,7 @@ function ProblemDetails() {
                         <div
     className="rounded-2xl overflow-hidden border border-white/5"
     style={{
-        height: `calc(100% - ${`outputHeight}px - 70px)`
+        height: `calc(100% - ${outputHeight}px - 70px)`
     }}
 >
                             <Editor
