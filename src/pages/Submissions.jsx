@@ -148,11 +148,20 @@ function Submissions() {
 
                                     <div
                                         key={submission.id}
-                                        className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6"
+                                        onClick={() => navigate(`/submissions/${submission.id}`)}
+                                        className="
+                                            bg-zinc-900
+                                            border
+                                            border-zinc-800
+                                            rounded-2xl
+                                            p-6
+                                            cursor-pointer
+                                            transition-all
+                                            duration-300
+                                            hover:border-indigo-500
+                                            hover:shadow-[0_0_25px_rgba(99,102,241,0.25)]
+                                        "
                                     >
-
-                                        {/* TOP ROW */}
-
                                         <div className="flex items-center justify-between">
 
                                             <div>
@@ -168,8 +177,6 @@ function Submissions() {
 
                                                 <p className="text-gray-400 mt-2">
 
-                                                    Language:
-                                                    {" "}
                                                     {
                                                         submission.language
                                                     }
@@ -178,64 +185,18 @@ function Submissions() {
 
                                             </div>
 
-                                            {/* VERDICT */}
-
-                                            <div>
-
-                                                <span
-                                                    className={`
-                                                        px-4 py-2 rounded-lg text-sm font-bold
-
-                                                        ${
-                                                            submission.verdict === "ACCEPTED"
-                                                            ? "bg-green-600"
-
-                                                            : submission.verdict === "TLE"
-                                                            ? "bg-yellow-600"
-
-                                                            : "bg-red-600"
-                                                        }
-                                                    `}
-                                                >
-
-                                                    {
-                                                        submission.verdict
-                                                    }
-
-                                                </span>
-
-                                            </div>
-
-                                        </div>
-
-                                        {/* DATE */}
-
-                                        <div className="mt-5 text-gray-500 text-sm">
-
-                                            Submitted At:
-                                            {" "}
-                                            {
-                                                submission.submittedAt
-                                            }
-
-                                        </div>
-
-                                        {/* CODE */}
-
-                                        <div className="mt-6">
-
-                                            <h4 className="text-lg font-semibold mb-3">
-
-                                                Submitted Code
-
-                                            </h4>
-
-                                            <pre className="bg-black p-4 rounded-xl overflow-x-auto text-sm text-green-400">
-
-                                                {submission.code}
-
-                                            </pre>
-
+                                            <span
+                                                className={`px-4 py-2 rounded-xl text-sm font-bold
+                                                ${
+                                                    submission.verdict === "ACCEPTED"
+                                                        ? "bg-green-600"
+                                                        : submission.verdict === "TLE"
+                                                        ? "bg-yellow-600"
+                                                        : "bg-red-600"
+                                                }`}
+                                            >
+                                                {submission.verdict}
+                                            </span>
                                         </div>
 
                                     </div>
