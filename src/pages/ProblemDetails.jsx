@@ -42,7 +42,11 @@ function ProblemDetails() {
     const [submissionId, setSubmissionId] = useState(null);
     const [running, setRunning] = useState(false);
     const [error, setError] = useState("");
+    
+    // Resize States
     const [outputHeight, setOutputHeight] = useState(280);
+    const [leftWidth, setLeftWidth] = useState(45); // Initial left panel width percentage
+
     const [activeConsole, setActiveConsole] = useState("run");
     const [reviewUsed, setReviewUsed] = useState(false);
 
@@ -266,6 +270,9 @@ function ProblemDetails() {
             .replace(/\. /g, ".\n\n");
     };
 
+    // =========================
+    // RESIZE LOGIC
+    // =========================
     const startResize = (e) => {
         e.preventDefault();
         const startY = e.clientY;
@@ -280,6 +287,26 @@ function ProblemDetails() {
                     Math.min(newHeight, window.innerHeight * 0.6)
                 )
             );
+        };
+
+        const onMouseUp = () => {
+            document.removeEventListener("mousemove", onMouseMove);
+            document.removeEventListener("mouseup", onMouseUp);
+        };
+
+        document.addEventListener("mousemove", onMouseMove);
+        document.addEventListener("mouseup", onMouseUp);
+    };
+
+    const startHorizontalResize = (e) => {
+        e.preventDefault();
+        const startX = e.clientX;
+        const startWidth = leftWidth;
+
+        const onMouseMove = (event) => {
+            const delta = event.clientX - startX;
+            const percentage = startWidth + (delta / window.innerWidth) * 100;
+            setLeftWidth(Math.min(70, Math.max(30, percentage)));
         };
 
         const onMouseUp = () => {
@@ -331,7 +358,7 @@ function ProblemDetails() {
     );
 
     // =========================
-    // LOADING
+    // LOADING & ERROR STATES
     // =========================
     if (loading) {
         return (
@@ -373,7 +400,8 @@ function ProblemDetails() {
             <div className="absolute top-[-180px] left-[-150px] h-[420px] w-[420px] rounded-full bg-indigo-500/20 blur-[140px]" />
             <div className="absolute bottom-[-180px] right-[-150px] h-[420px] w-[420px] rounded-full bg-cyan-500/20 blur-[140px]" />
 
-            <div className="relative z-10 h-screen flex flex-col">
+            {/* Main Outer Container: Locked to screen height */}
+            <div className="relative z-10 h-screen flex flex-col overflow-hidden">
                 {/* NAVBAR */}
                 <div className="sticky top-0 z-50 flex items-center justify-between px-8 py-5 border-b border-white/10 bg-white/5 backdrop-blur-xl">
                     <div className="flex items-center gap-6">
@@ -433,11 +461,14 @@ function ProblemDetails() {
                     </div>
                 </div>
 
-                {/* MAIN CONTENT */}
-                <div className="max-w-[1700px] mx-auto px-8 py-8 w-full flex-grow grid grid-cols-[45%_55%] gap-8 overflow-hidden">
+                {/* MAIN IDE CONTENT */}
+                <div 
+                    style={{ gridTemplateColumns: `calc(${leftWidth}% - 4px) 8px calc(${100 - leftWidth}% - 4px)` }}
+                    className="max-w-[1700px] mx-auto px-8 py-8 w-full flex-grow grid gap-0 overflow-hidden"
+                >
                     
                     {/* LEFT PANEL */}
-                    <div className="overflow-y-auto custom-scrollbar h-full">
+                    <div className="overflow-y-auto custom-scrollbar h-full pr-4">
                         
                         {/* PROBLEM HEADER */}
                         <div className="mb-8 pl-2">
@@ -548,8 +579,18 @@ function ProblemDetails() {
                         </div>
                     </div>
 
+                    {/* HORIZONTAL DIVIDER */}
+                    <div
+                        onMouseDown={startHorizontalResize}
+                        className="w-[8px] cursor-col-resize flex items-center justify-center group"
+                    >
+                        <div
+                            className="h-20 w-1 rounded-full bg-white/10 group-hover:bg-indigo-400 transition-all duration-300"
+                        />
+                    </div>
+
                     {/* RIGHT PANEL: EDITOR + CONSOLE */}
-                    <div className="flex flex-col h-full rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl p-5 transition-all duration-300 hover:border-indigo-400 hover:shadow-[0_0_35px_rgba(99,102,241,0.3)]">
+                    <div className="flex flex-col h-full rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl p-5 transition-all duration-300 hover:border-indigo-400 hover:shadow-[0_0_35px_rgba(99,102,241,0.3)] overflow-hidden">
                         
                         {/* EDITOR TOOLBAR */}
                         <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#0B1220] px-5 py-3 mb-4">
@@ -592,7 +633,7 @@ function ProblemDetails() {
                             />
                         </div>
 
-                        {/* RESIZE HANDLE */}
+                        {/* VERTICAL RESIZE HANDLE */}
                         <div
                             onMouseDown={startResize}
                             className="h-6 cursor-row-resize flex items-center justify-center my-2 group"
