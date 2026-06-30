@@ -126,6 +126,6 @@ function AIProblemDetails() {
         </div>
 
     );
-}
+};
 
 export default AIProblemDetails;
