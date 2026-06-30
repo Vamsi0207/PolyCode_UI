@@ -364,12 +364,11 @@ function GenerateProblem() {
                                     </div>
                                     <button
                                         onClick={() =>
-                                            navigate("/problem-details", {
-                                                state: { 
-                                                    problem: generatedProblem,
-                                                    isAiGenerated: true 
-                                                },
-                                            })
+                                            navigate("/ai-problem", {
+                                             state: {
+                                                problem: generatedProblem
+                                                        }   
+                                                })
                                         }
                                         className="shrink-0 flex items-center gap-3 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 px-10 py-4 text-lg font-bold transition-all hover:scale-[1.02] hover:shadow-[0_0_35px_rgba(99,102,241,.5)]"
                                     >
