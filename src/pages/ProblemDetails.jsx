@@ -670,13 +670,13 @@ function ProblemDetails() {
 
                         {/* CONSOLE AREA */}
                         <div
-                            className="flex flex-col flex-shrink-0"
+                            className="flex flex-col flex-shrink-0 overflow-hidden"
                             style={{
                                 height: outputHeight
                             }}
                         >
                             {/* CONSOLE TABS */}
-                            <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center justify-between pb-3 border-b border-white/10">
                                 <div className="flex items-center gap-3">
                                     <button
                                         onClick={() => setActiveConsole("run")}
@@ -733,17 +733,17 @@ function ProblemDetails() {
                             </div>
 
                             {/* CONSOLE CONTENT */}
-                            <div className="flex-grow overflow-y-auto custom-scrollbar">
+                            <div className="flex-1 overflow-y-auto custom-scrollbar">
                                 {activeConsole === "review" && review ? (
-                                    <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-4 h-full">
-                                        <h3 className="text-xl font-bold text-purple-400 mb-4 tracking-tight">✨ AI Analysis</h3>
-                                        <div className="text-gray-300 leading-9 text-lg whitespace-pre-wrap">
+                                    <div className="px-4 py-2">
+                                        <h3 className="text-xl font-bold text-purple-400 mb-5">✨ AI Analysis</h3>
+                                        <div className="text-gray-300 leading-8 whitespace-pre-wrap">
                                             {review}
                                         </div>
                                     </div>
                                 ) : (
                                     <div
-                                        className={`font-mono text-base p-4 rounded-2xl h-full whitespace-pre-wrap bg-[#0B1220] border border-white/10 ${
+                                        className={`font-mono text-base px-4 py-2 h-full whitespace-pre-wrap ${
                                             activeConsole === "run"
                                                 ? getStatusColor(runResult)
                                                 : activeConsole === "submit"
