@@ -50,7 +50,14 @@ function GenerateProblem() {
     
     const handleCopy = () => {
         if (!generatedProblem) return;
-        const textToCopy = `${generatedProblem.title}\n\nDescription:\n${generatedProblem.description}\n\nConstraints:\n${generatedProblem.constraints}\n\nExamples:\n${generatedProblem.examples}`;
+        const textToCopy =
+`${generatedProblem.title}
+
+Description:
+${generatedProblem.description}
+
+Constraints:
+${generatedProblem.constraints}`;
         navigator.clipboard.writeText(textToCopy);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
@@ -344,31 +351,20 @@ function GenerateProblem() {
                                     </div>
                                 </div>
 
-                                {/* EXAMPLES */}
-                                <div className="mt-10">
-                                    <h3 className="text-2xl font-bold mb-4 flex items-center gap-2">
-                                        💡 Examples
-                                    </h3>
-                                    <div className="rounded-2xl border border-transparent bg-zinc-900/70 p-6 overflow-auto transition-all duration-300 hover:border-indigo-400">
-                                        <pre className="text-gray-300 whitespace-pre-wrap font-mono text-sm sm:text-base">
-                                            {generatedProblem.examples}
-                                        </pre>
-                                    </div>
-                                </div>
-
                                 {/* SOLVE CARD */}
-                                <div className="mt-12 rounded-3xl border border-white/10 bg-white/[0.04] p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+                                <div className="mt-8 rounded-3xl border border-white/10 bg-white/[0.04] p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
                                     <div>
                                         <h3 className="text-2xl font-bold">Ready to solve?</h3>
                                         <p className="text-zinc-400 mt-1">Start solving this AI-generated problem.</p>
                                     </div>
                                     <button
                                         onClick={() =>
-                                            navigate("/ai-problem", {
-                                             state: {
-                                                problem: generatedProblem
-                                                        }   
-                                                })
+                                            navigate("/problems/ai", {
+                                                state: {
+                                                    problem: generatedProblem,
+                                                    isAiProblem: true
+                                                }
+                                            })
                                         }
                                         className="shrink-0 flex items-center gap-3 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 px-10 py-4 text-lg font-bold transition-all hover:scale-[1.02] hover:shadow-[0_0_35px_rgba(99,102,241,.5)]"
                                     >
