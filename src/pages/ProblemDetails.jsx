@@ -380,6 +380,15 @@ function ProblemDetails() {
 
     const formattedDescription = decodeText(problem?.description);
     const formattedConstraints = decodeText(problem?.constraints);
+    const cleanedReview = review
+        .replace(/^✨\s*AI Analysis\s*/i, "")
+        .trim();
+
+    const sections = cleanedReview.split(
+        /\n\s*(?:(?:\*\*)?(?:Hints|Suggestions|Advice)(?:\*\*)?|#{1,6}\s*(?:Hints|Suggestions|Advice))\s*\n/i
+    );
+    const bugAnalysis = sections[0] ?? "";
+    const hints = sections[1] ?? "";
 
     // =========================
     // INLINE STYLES FOR SCROLLBAR
@@ -528,7 +537,7 @@ function ProblemDetails() {
                                 <span
                                     className={`
                                     px-4 py-2 rounded-full text-sm font-semibold
-                                    \${
+                                    ${
                                         problem.difficulty === "EASY"
                                             ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
                                             : problem.difficulty === "MEDIUM"
@@ -729,7 +738,7 @@ function ProblemDetails() {
                                 <div className="flex items-center gap-3">
                                     <button
                                         onClick={() => setActiveConsole("run")}
-                                        className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 \${
+                                        className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 ${
                                             activeConsole === "run"
                                                 ? "bg-indigo-500 shadow-lg shadow-indigo-500/30 text-white"
                                                 : "bg-white/5 text-gray-400 hover:bg-white/10"
@@ -740,7 +749,7 @@ function ProblemDetails() {
 
                                     <button
                                         onClick={() => setActiveConsole("submit")}
-                                        className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 \${
+                                        className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 ${
                                             activeConsole === "submit"
                                                 ? "bg-indigo-500 shadow-lg shadow-indigo-500/30 text-white"
                                                 : "bg-white/5 text-gray-400 hover:bg-white/10"
@@ -751,7 +760,7 @@ function ProblemDetails() {
 
                                     <button
                                         onClick={() => setActiveConsole("review")}
-                                        className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 \${
+                                        className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 ${
                                             activeConsole === "review"
                                                 ? "bg-indigo-500 shadow-lg shadow-indigo-500/30 text-white"
                                                 : "bg-white/5 text-gray-400 hover:bg-white/10"
@@ -789,28 +798,52 @@ function ProblemDetails() {
                                             <h3 className="text-xl font-bold text-red-400 mb-4">
                                                 🐞 Bug Analysis
                                             </h3>
-                                            <div className="text-gray-300 leading-8 whitespace-pre-wrap">
-                                                {review
-                                                    .split("**Hints**")[0]
-                                                    .replace("**Bug Analysis**", "")
-                                                    .trim()}
+                                            <div className="space-y-4 text-gray-300 leading-8">
+                                                {bugAnalysis
+                                                    .replace(/^#+\s*Bug Analysis\s*/i, "")
+                                                    .replace(/\*\*Bug Analysis\*\*/i, "")
+                                                    .trim()
+                                                    .split("\n\n")
+                                                    .map((paragraph, index) => (
+                                                        <p key={index}>{paragraph}</p>
+                                                    ))}
                                             </div>
                                         </div>
 
-                                        <div>
-                                            <h3 className="text-xl font-bold text-yellow-400 mb-4">
-                                                💡 Hints
-                                            </h3>
-                                            <div className="text-gray-300 leading-8 whitespace-pre-wrap">
-                                                {review
-                                                    .split("**Hints**")[1]
-                                                    ?.trim()}
+                                        {hints && (
+                                            <div>
+                                                <h3 className="text-xl font-bold text-yellow-400 mb-4">
+                                                    💡 Hints
+                                                </h3>
+                                                <div className="space-y-3">
+                                                    {hints
+                                                      .replace(
+    /^(?:#+\s*|\*\*)?(Hints|Suggestions|Advice)(?:\*\*)?\s*/i,
+    ""
+)
+                                                        .trim()
+                                                        .split("\n")
+                                                        .filter((line) => line.trim())
+                                                        .map((line, index) => (
+                                                            <div
+                                                                key={index}
+                                                                className="flex gap-4 rounded-xl bg-white/5 border border-white/10 p-3"
+                                                            >
+                                                                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-yellow-500/20 text-yellow-400 font-bold shrink-0">
+                                                                    {index + 1}.
+                                                                </span>
+                                                                <span className="text-gray-300 leading-7">
+                                                                    {line.replace(/^\d+\.\s*/, "")}
+                                                                </span>
+                                                            </div>
+                                                        ))}
+                                                </div>
                                             </div>
-                                        </div>
+                                        )}
                                     </div>
                                 ) : (
                                     <div
-                                        className={`font-mono text-base px-4 py-2 h-full whitespace-pre-wrap \${
+                                        className={`font-mono text-base px-4 py-2 h-full whitespace-pre-wrap ${
                                             activeConsole === "run"
                                                 ? getStatusColor(runResult)
                                                 : activeConsole === "submit"
