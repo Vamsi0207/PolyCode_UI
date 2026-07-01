@@ -9,6 +9,9 @@ function SubmissionDetails() {
 
     const [submission, setSubmission] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [selectedComplexity, setSelectedComplexity] = useState("");
+    const [checkingComplexity, setCheckingComplexity] = useState(false);
+    const [complexityResult, setComplexityResult] = useState(null);
 
     useEffect(() => {
         fetchSubmission();
@@ -32,6 +35,48 @@ function SubmissionDetails() {
             console.log(err);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const complexities = [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(n³)",
+        "O(2ⁿ)",
+        "O(n!)"
+    ];
+
+    const checkComplexity = async () => {
+        if (!selectedComplexity) {
+            alert("Please select a time complexity.");
+            return;
+        }
+
+        try {
+            setCheckingComplexity(true);
+
+            const response = await axios.post(
+                `${import.meta.env.VITE_API_URL}/api/complexity/check`,
+                {
+                    submissionId: submission.id,
+                    predictedTimeComplexity: selectedComplexity
+                },
+                {
+                    headers: {
+                        Authorization:
+                            `Bearer ${localStorage.getItem("token")}`
+                    }
+                }
+            );
+
+            setComplexityResult(response.data);
+        } catch (error) {
+            console.log(error);
+        } finally {
+            setCheckingComplexity(false);
         }
     };
 
@@ -148,6 +193,72 @@ function SubmissionDetails() {
                             }}
                         />
                     </div>
+
+                    {submission.verdict === "ACCEPTED" && (
+                        <div className="mt-8 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-xl p-8">
+                            <h2 className="text-3xl font-bold">
+                                🧠 Complexity Challenge
+                            </h2>
+
+                            <p className="text-zinc-400 mt-2">
+                                Predict the time complexity of your accepted solution.
+                            </p>
+
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                                {complexities.map((complexity) => (
+                                    <button
+                                        key={complexity}
+                                        onClick={() => setSelectedComplexity(complexity)}
+                                        className={`rounded-xl py-4 font-semibold transition ${
+                                            selectedComplexity === complexity
+                                                ? "bg-indigo-500 text-white"
+                                                : "bg-zinc-900 hover:bg-zinc-800"
+                                        }`}
+                                    >
+                                        {complexity}
+                                    </button>
+                                ))}
+                            </div>
+
+                            <button
+                                onClick={checkComplexity}
+                                disabled={checkingComplexity}
+                                className="mt-8 px-8 py-4 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 font-bold hover:scale-105 transition disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                {checkingComplexity ? "Checking..." : "Check"}
+                            </button>
+
+                            {complexityResult && (
+                                <div className="mt-8 rounded-2xl bg-zinc-900 p-6 border border-zinc-800">
+                                    <h3
+                                        className={`text-2xl font-bold ${
+                                            complexityResult.correct
+                                                ? "text-emerald-400"
+                                                : "text-red-400"
+                                        }`}
+                                    >
+                                        {complexityResult.correct
+                                            ? "✅ Correct"
+                                            : "❌ Incorrect"}
+                                    </h3>
+
+                                    <p className="mt-5">
+                                        <b>Your Answer:</b>{" "}
+                                        {complexityResult.predictedTimeComplexity}
+                                    </p>
+
+                                    <p className="mt-2">
+                                        <b>Correct Complexity:</b>{" "}
+                                        {complexityResult.actualTimeComplexity}
+                                    </p>
+
+                                    <p className="mt-5 text-zinc-300 leading-8">
+                                        {complexityResult.reason}
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
             </div>
         </div>
