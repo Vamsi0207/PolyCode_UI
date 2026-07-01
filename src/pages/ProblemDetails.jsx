@@ -472,7 +472,7 @@ function ProblemDetails() {
                     </div>
 
                     <div className="flex gap-4">
-                        {/* AI Helper Button */}
+                        {/* AI Review Button */}
                         <button
                             onClick={handleReview}
                             disabled={!canReview || reviewing || running || submitting}
@@ -484,7 +484,7 @@ function ProblemDetails() {
                                 }
                             `}
                         >
-                            {reviewing ? "Thinking..." : "AI Helper"}
+                            {reviewing ? "Thinking..." : "AI Review"}
                         </button>
 
                         {/* Run Button */}
@@ -540,7 +540,7 @@ function ProblemDetails() {
                                     ${
                                         problem.difficulty === "EASY"
                                             ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                                            : problem.difficulty === "MEDIUM"
+                                            : "problem.difficulty" === "MEDIUM"
                                             ? "bg-yellow-500/15 text-yellow-300 border border-yellow-500/30"
                                             : "bg-red-500/15 text-red-400 border border-red-500/30"
                                     }
@@ -766,7 +766,7 @@ function ProblemDetails() {
                                                 : "bg-white/5 text-gray-400 hover:bg-white/10"
                                         }`}
                                     >
-                                        AI Helper
+                                        AI Review
                                     </button>
                                 </div>
 
@@ -800,12 +800,20 @@ function ProblemDetails() {
                                             </h3>
                                             <div className="space-y-4 text-gray-300 leading-8">
                                                 {bugAnalysis
-                                                    .replace(/^#+\s*Bug Analysis\s*/i, "")
-                                                    .replace(/\*\*Bug Analysis\*\*/i, "")
+                                                    .replace(
+                                                        /^(?:#+\s*|\*\*)?Bug Analysis(?::)?(?:\*\*)?\s*/i,
+                                                        ""
+                                                    )
                                                     .trim()
-                                                    .split("\n\n")
+                                                    .split(/\n\s*\n/)
+                                                    .filter((paragraph) => paragraph.trim())
                                                     .map((paragraph, index) => (
-                                                        <p key={index}>{paragraph}</p>
+                                                        <p
+                                                            key={index}
+                                                            className="whitespace-pre-wrap"
+                                                        >
+                                                            {paragraph}
+                                                        </p>
                                                     ))}
                                             </div>
                                         </div>
@@ -817,20 +825,41 @@ function ProblemDetails() {
                                                 </h3>
                                                 <div className="space-y-3">
                                                     {hints
-                                                      .replace(
-    /^(?:#+\s*|\*\*)?(Hints|Suggestions|Advice)(?:\*\*)?\s*/i,
-    ""
-)
+                                                        .replace(
+                                                            /^(?:#+\s*|\*\*)?(Hints|Suggestions|Advice)(?::)?(?:\*\*)?\s*/i,
+                                                            ""
+                                                        )
                                                         .trim()
-                                                        .split("\n")
+                                                        .split(/\s*(?=\d+\.\s)|\n(?=[A-Za-z])/)
                                                         .filter((line) => line.trim())
                                                         .map((line, index) => (
                                                             <div
                                                                 key={index}
-                                                                className="flex gap-4 rounded-xl bg-white/5 border border-white/10 p-3"
+                                                                className="
+                                                                    flex
+                                                                    gap-4
+                                                                    rounded-xl
+                                                                    bg-white/5
+                                                                    border
+                                                                    border-white/10
+                                                                    p-4
+                                                                "
                                                             >
-                                                                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-yellow-500/20 text-yellow-400 font-bold shrink-0">
-                                                                    {index + 1}.
+                                                                <span
+                                                                    className="
+                                                                        flex
+                                                                        h-8
+                                                                        w-8
+                                                                        items-center
+                                                                        justify-center
+                                                                        rounded-full
+                                                                        bg-yellow-500/20
+                                                                        text-yellow-400
+                                                                        font-bold
+                                                                        shrink-0
+                                                                    "
+                                                                >
+                                                                    {index + 1}
                                                                 </span>
                                                                 <span className="text-gray-300 leading-7">
                                                                     {line.replace(/^\d+\.\s*/, "")}
@@ -868,8 +897,8 @@ function ProblemDetails() {
                                         {activeConsole === "review" && !review && (
                                             <div className="flex flex-col items-center justify-center h-full text-center opacity-70">
                                                 <span className="text-4xl mb-4">🤖</span>
-                                                <p className="text-gray-200 text-xl font-bold tracking-tight">AI Helper</p>
-                                                <p className="mt-2 text-zinc-500 font-medium max-w-sm mx-auto">Use AI Helper after receiving a failed verdict to analyze your code.</p>
+                                                <p className="text-gray-200 text-xl font-bold tracking-tight">AI Review</p>
+                                                <p className="mt-2 text-zinc-500 font-medium max-w-sm mx-auto">Submit a solution that receives a failed verdict, then use AI Review to understand the likely cause and receive hints without revealing the full solution.</p>
                                             </div>
                                         )}
 
