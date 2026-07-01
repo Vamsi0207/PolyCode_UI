@@ -784,10 +784,28 @@ function ProblemDetails() {
                             {/* CONSOLE CONTENT */}
                             <div className="flex-1 overflow-y-auto custom-scrollbar">
                                 {activeConsole === "review" && review ? (
-                                    <div className="px-4 py-2">
-                                        <h3 className="text-xl font-bold text-purple-400 mb-5">✨ AI Analysis</h3>
-                                        <div className="text-gray-300 leading-8 whitespace-pre-wrap">
-                                            {review}
+                                    <div className="space-y-8">
+                                        <div>
+                                            <h3 className="text-xl font-bold text-red-400 mb-4">
+                                                🐞 Bug Analysis
+                                            </h3>
+                                            <div className="text-gray-300 leading-8 whitespace-pre-wrap">
+                                                {review
+                                                    .split("**Hints**")[0]
+                                                    .replace("**Bug Analysis**", "")
+                                                    .trim()}
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <h3 className="text-xl font-bold text-yellow-400 mb-4">
+                                                💡 Hints
+                                            </h3>
+                                            <div className="text-gray-300 leading-8 whitespace-pre-wrap">
+                                                {review
+                                                    .split("**Hints**")[1]
+                                                    ?.trim()}
+                                            </div>
                                         </div>
                                     </div>
                                 ) : (
