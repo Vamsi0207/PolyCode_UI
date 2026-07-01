@@ -18,6 +18,51 @@ function GenerateProblem() {
 
     const navigate = useNavigate();
 
+    // 1. ADDED TOPICS ARRAY & LABELS JUST BELOW useNavigate()
+    const topics = [
+        "ARRAY",
+        "STRING",
+        "HASHING",
+        "TWO_POINTERS",
+        "SLIDING_WINDOW",
+        "BINARY_SEARCH",
+        "SORTING",
+        "STACK",
+        "QUEUE",
+        "HEAP",
+        "GREEDY",
+        "PREFIX_SUM",
+        "GRAPH",
+        "DFS",
+        "BFS",
+        "DP",
+        "BACKTRACKING",
+        "BIT_MANIPULATION",
+        "MATH"
+    ];
+
+    const topicLabels = {
+        ARRAY: "Array",
+        STRING: "String",
+        HASHING: "Hashing",
+        TWO_POINTERS: "Two Pointers",
+        SLIDING_WINDOW: "Sliding Window",
+        BINARY_SEARCH: "Binary Search",
+        SORTING: "Sorting",
+        STACK: "Stack",
+        QUEUE: "Queue",
+        HEAP: "Heap",
+        GREEDY: "Greedy",
+        PREFIX_SUM: "Prefix Sum",
+        GRAPH: "Graph",
+        DFS: "DFS",
+        BFS: "BFS",
+        DP: "Dynamic Programming",
+        BACKTRACKING: "Backtracking",
+        BIT_MANIPULATION: "Bit Manipulation",
+        MATH: "Math"
+    };
+
     // =========================
     // FETCH ATTEMPTS
     // =========================
@@ -208,52 +253,45 @@ ${generatedProblem.constraints}`;
 
                     {/* FORM */}
                     <div className="rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-xl shadow-[0_0_40px_rgba(99,102,241,.2)] p-6 sm:p-8">
-                        {/* TOPIC */}
-                        <div className="mb-6">
-                            <label className="block text-lg mb-3">🧩 Topic</label>
-                            <select
-                                value={topic}
-                                onChange={(e) => setTopic(e.target.value)}
-                                className="w-full bg-black/50 border border-zinc-700 p-4 rounded-xl outline-none focus:ring-4 focus:ring-indigo-500/20 hover:border-indigo-400 transition-all text-white appearance-none"
-                            >
-                              <option value="ARRAY">Array</option>
+                        
+                        {/* 2 & 3 & 5. REMOVED SELECT, REPLACED WITH CHIPS AND NEW HEADING */}
+                        <div className="mb-8">
+                            <div className="mb-3">
+                                <h3 className="text-lg font-semibold text-white">
+                                    Choose a Topic
+                                </h3>
+                                <p className="text-sm text-gray-400 mt-1">
+                                    Select the topic for your AI-generated coding problem.
+                                </p>
+                            </div>
 
-<option value="STRING">String</option>
+                            <div className="flex flex-wrap gap-3">
+                                {topics.map((item) => (
+                                    <button
+                                        key={item}
+                                        type="button"
+                                        onClick={() => setTopic(item)}
+                                        className={`
+                                            rounded-full
+                                            px-5
+                                            py-2.5
+                                            text-sm
+                                            font-medium
+                                            border
+                                            transition-all
+                                            duration-300
 
-<option value="HASHING">Hashing</option>
-
-<option value="TWO_POINTERS">Two Pointers</option>
-
-<option value="SLIDING_WINDOW">Sliding Window</option>
-
-<option value="BINARY_SEARCH">Binary Search</option>
-
-<option value="SORTING">Sorting</option>
-
-<option value="STACK">Stack</option>
-
-<option value="QUEUE">Queue</option>
-
-<option value="HEAP">Heap</option>
-
-<option value="GREEDY">Greedy</option>
-
-<option value="PREFIX_SUM">Prefix Sum</option>
-
-<option value="GRAPH">Graph</option>
-
-<option value="DFS">DFS</option>
-
-<option value="BFS">BFS</option>
-
-<option value="DP">Dynamic Programming</option>
-
-<option value="BACKTRACKING">Backtracking</option>
-
-<option value="BIT_MANIPULATION">Bit Manipulation</option>
-
-<option value="MATH">Math</option>
-                            </select>
+                                            ${
+                                                topic === item
+                                                    ? "border-transparent bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/30"
+                                                    : "border-white/10 bg-white/5 text-gray-300 hover:border-indigo-400 hover:text-white"
+                                            }
+                                        `}
+                                    >
+                                        {topicLabels[item]}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
 
                         {/* DIFFICULTY */}
@@ -336,8 +374,8 @@ ${generatedProblem.constraints}`;
                                                         generatedProblem.difficulty === "EASY"
                                                             ? "bg-emerald-600"
                                                             : generatedProblem.difficulty === "MEDIUM"
-                                                            ? "bg-amber-600"
-                                                            : "bg-rose-600"
+                                                                ? "bg-amber-600"
+                                                                : "bg-rose-600"
                                                     }
                                                 `}
                                             >
@@ -345,8 +383,10 @@ ${generatedProblem.constraints}`;
                                                 {generatedProblem.difficulty === "MEDIUM" && "🟡 MEDIUM"}
                                                 {generatedProblem.difficulty === "HARD" && "🔴 HARD"}
                                             </span>
+                                            
+                                            {/* 4. UPDATED GENERATED PROBLEM BADGE */}
                                             <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-2 text-sm text-indigo-300">
-                                                🧩 {generatedProblem.topic || topic}
+                                                {topicLabels[generatedProblem.topic || topic]}
                                             </span>
                                         </div>
                                     </div>
@@ -393,7 +433,6 @@ ${generatedProblem.constraints}`;
                                     <button
                                         onClick={() => {
                                             console.log("Navigating to:", generatedProblem);
-
                                             navigate(`/problems/${generatedProblem.id}`);
                                         }}
                                         className="shrink-0 flex items-center gap-3 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 px-10 py-4 text-lg font-bold transition-all hover:scale-[1.02] hover:shadow-[0_0_35px_rgba(99,102,241,.5)]"
