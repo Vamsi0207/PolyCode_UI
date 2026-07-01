@@ -86,6 +86,8 @@ ${generatedProblem.constraints}`;
                 }
             );
 
+            console.log("Generated Problem:", response.data);
+
             setGeneratedProblem(response.data);
             await fetchAttempts();
         } catch (error) {
@@ -358,17 +360,15 @@ ${generatedProblem.constraints}`;
                                         <p className="text-zinc-400 mt-1">Start solving this AI-generated problem.</p>
                                     </div>
                                     <button
-                                        onClick={() =>
-                                            navigate("/problems/ai", {
-                                                state: {
-                                                    problem: generatedProblem,
-                                                    isAiProblem: true
-                                                }
-                                            })
-                                        }
+                                        onClick={() => {
+                                            console.log("Navigating to:", generatedProblem);
+
+                                            navigate(`/problems/${generatedProblem.id}`);
+                                        }}
                                         className="shrink-0 flex items-center gap-3 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 px-10 py-4 text-lg font-bold transition-all hover:scale-[1.02] hover:shadow-[0_0_35px_rgba(99,102,241,.5)]"
                                     >
-                                        🚀 Start Solving <span className="text-xl">→</span>
+                                        🚀 Start Solving
+                                        <span className="text-xl">→</span>
                                     </button>
                                 </div>
                             </motion.div>
