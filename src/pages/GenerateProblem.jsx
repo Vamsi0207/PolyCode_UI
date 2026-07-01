@@ -216,12 +216,43 @@ ${generatedProblem.constraints}`;
                                 onChange={(e) => setTopic(e.target.value)}
                                 className="w-full bg-black/50 border border-zinc-700 p-4 rounded-xl outline-none focus:ring-4 focus:ring-indigo-500/20 hover:border-indigo-400 transition-all text-white appearance-none"
                             >
-                                <option value="ARRAY">ARRAY</option>
-                                <option value="STRING">STRING</option>
-                                <option value="LINKED_LIST">LINKED LIST</option>
-                                <option value="TREE">TREE</option>
-                                <option value="GRAPH">GRAPH</option>
-                                <option value="DP">DP</option>
+                              <option value="ARRAY">Array</option>
+
+<option value="STRING">String</option>
+
+<option value="HASHING">Hashing</option>
+
+<option value="TWO_POINTERS">Two Pointers</option>
+
+<option value="SLIDING_WINDOW">Sliding Window</option>
+
+<option value="BINARY_SEARCH">Binary Search</option>
+
+<option value="SORTING">Sorting</option>
+
+<option value="STACK">Stack</option>
+
+<option value="QUEUE">Queue</option>
+
+<option value="HEAP">Heap</option>
+
+<option value="GREEDY">Greedy</option>
+
+<option value="PREFIX_SUM">Prefix Sum</option>
+
+<option value="GRAPH">Graph</option>
+
+<option value="DFS">DFS</option>
+
+<option value="BFS">BFS</option>
+
+<option value="DP">Dynamic Programming</option>
+
+<option value="BACKTRACKING">Backtracking</option>
+
+<option value="BIT_MANIPULATION">Bit Manipulation</option>
+
+<option value="MATH">Math</option>
                             </select>
                         </div>
 
