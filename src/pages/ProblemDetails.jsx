@@ -49,6 +49,9 @@ function ProblemDetails() {
 
     const [activeConsole, setActiveConsole] = useState("run");
     const [reviewUsed, setReviewUsed] = useState(false);
+    const [timeComplexity, setTimeComplexity] = useState("");
+    const [checkingTC, setCheckingTC] = useState(false);
+    const [tcResult, setTcResult] = useState(null);
 
     // =========================
     // HANDLERS
@@ -60,6 +63,8 @@ function ProblemDetails() {
         setSubmissionId(null);
         setResult("");
         setReviewUsed(false);
+        setTimeComplexity("");
+        setTcResult(null);
 
         if (selectedLanguage === "JAVA") {
             setCode(JAVA_TEMPLATE);
@@ -116,6 +121,8 @@ function ProblemDetails() {
             setReview("");
             setSubmissionId(null);
             setReviewUsed(false);
+            setTimeComplexity("");
+            setTcResult(null);
 
             const response = await axios.post(
                 `${import.meta.env.VITE_API_URL}/api/submissions`,
@@ -212,6 +219,48 @@ function ProblemDetails() {
             );
         } finally {
             setReviewing(false);
+        }
+    };
+
+    const handleCheckTimeComplexity = async () => {
+        if (!submissionId) {
+            return;
+        }
+
+        if (!timeComplexity.trim()) {
+            alert("Please enter the time complexity.");
+            return;
+        }
+
+        try {
+            setCheckingTC(true);
+
+            const response = await axios.post(
+                `${import.meta.env.VITE_API_URL}/api/complexity/check`,
+                {
+                    submissionId,
+                    predictedTimeComplexity: timeComplexity
+                },
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                }
+            );
+
+            setTcResult(response.data);
+        } catch (error) {
+            console.log(error);
+            setTcResult({
+                correct: false,
+                actualTimeComplexity: "",
+                reason:
+                    error.response?.data?.message ||
+                    error.response?.data ||
+                    "Failed to check time complexity."
+            });
+        } finally {
+            setCheckingTC(false);
         }
     };
 
@@ -409,7 +458,7 @@ function ProblemDetails() {
                             onClick={() => navigate("/problems")}
                             className="text-gray-400 hover:text-white transition font-semibold flex items-center gap-2"
                         >
-                            ← Back to Problems
+                            &larr; Back to Problems
                         </button>
                     </div>
 
@@ -479,7 +528,7 @@ function ProblemDetails() {
                                 <span
                                     className={`
                                     px-4 py-2 rounded-full text-sm font-semibold
-                                    ${
+                                    \${
                                         problem.difficulty === "EASY"
                                             ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
                                             : problem.difficulty === "MEDIUM"
@@ -680,7 +729,7 @@ function ProblemDetails() {
                                 <div className="flex items-center gap-3">
                                     <button
                                         onClick={() => setActiveConsole("run")}
-                                        className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 ${
+                                        className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 \${
                                             activeConsole === "run"
                                                 ? "bg-indigo-500 shadow-lg shadow-indigo-500/30 text-white"
                                                 : "bg-white/5 text-gray-400 hover:bg-white/10"
@@ -691,7 +740,7 @@ function ProblemDetails() {
 
                                     <button
                                         onClick={() => setActiveConsole("submit")}
-                                        className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 ${
+                                        className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 \${
                                             activeConsole === "submit"
                                                 ? "bg-indigo-500 shadow-lg shadow-indigo-500/30 text-white"
                                                 : "bg-white/5 text-gray-400 hover:bg-white/10"
@@ -702,7 +751,7 @@ function ProblemDetails() {
 
                                     <button
                                         onClick={() => setActiveConsole("review")}
-                                        className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 ${
+                                        className={`rounded-xl border border-white/10 px-6 py-2.5 font-semibold text-sm transition-all duration-300 \${
                                             activeConsole === "review"
                                                 ? "bg-indigo-500 shadow-lg shadow-indigo-500/30 text-white"
                                                 : "bg-white/5 text-gray-400 hover:bg-white/10"
@@ -743,7 +792,7 @@ function ProblemDetails() {
                                     </div>
                                 ) : (
                                     <div
-                                        className={`font-mono text-base px-4 py-2 h-full whitespace-pre-wrap ${
+                                        className={`font-mono text-base px-4 py-2 h-full whitespace-pre-wrap \${
                                             activeConsole === "run"
                                                 ? getStatusColor(runResult)
                                                 : activeConsole === "submit"
@@ -775,7 +824,108 @@ function ProblemDetails() {
 
                                         {/* Print the actual result if it exists */}
                                         {activeConsole === "run" && runResult && runResult}
-                                        {activeConsole === "submit" && result && result}
+                                        <>
+                                            {activeConsole === "submit" && result && (
+                                                <div className="mb-6">
+                                                    {result}
+                                                </div>
+                                            )}
+
+                                            {activeConsole === "submit" &&
+                                                result &&
+                                                result.toUpperCase().includes("ACCEPTED") && (
+                                                    <div className="mt-6 rounded-xl border border-white/10 bg-[#111827] p-5">
+                                                        <h3 className="text-xl font-bold mb-4">
+                                                            🧠 Predict Time Complexity
+                                                        </h3>
+
+                                                        <input
+                                                            type="text"
+                                                            value={timeComplexity}
+                                                            onChange={(e) => setTimeComplexity(e.target.value)}
+                                                            placeholder="Examples: O(n), O(n log n), O(V + E)"
+                                                            className="
+                                                                w-full
+                                                                rounded-xl
+                                                                border
+                                                                border-white/10
+                                                                bg-[#0B1220]
+                                                                p-4
+                                                                text-white
+                                                                outline-none
+                                                                focus:border-indigo-500
+                                                            "
+                                                        />
+
+                                                        <button
+                                                            onClick={handleCheckTimeComplexity}
+                                                            disabled={checkingTC}
+                                                            className="
+                                                                mt-4
+                                                                rounded-lg
+                                                                bg-gradient-to-r
+                                                                from-indigo-500
+                                                                to-cyan-500
+                                                                px-5
+                                                                py-3
+                                                                font-bold
+                                                                transition
+                                                                hover:scale-105
+                                                                disabled:opacity-50
+                                                            "
+                                                        >
+                                                            {checkingTC ? "Checking..." : "Check"}
+                                                        </button>
+
+                                                        {tcResult && (
+                                                            <div className="mt-6 rounded-2xl border border-white/10 bg-[#0B1220] p-5">
+                                                                <h3
+                                                                    className={`text-xl font-bold ${
+                                                                        tcResult.correct
+                                                                            ? "text-green-400"
+                                                                            : "text-red-400"
+                                                                    }`}
+                                                                >
+                                                                    {tcResult.correct
+                                                                        ? "✅ Correct!"
+                                                                        : "❌ Incorrect"}
+                                                                </h3>
+
+                                                                <div className="mt-4 space-y-4">
+                                                                    <p>
+                                                                        <span className="font-semibold text-white">
+                                                                            Your Answer:
+                                                                        </span>
+                                                                        {" "}
+                                                                        {timeComplexity}
+                                                                    </p>
+
+                                                                    <p>
+                                                                        <span className="font-semibold text-white">
+                                                                            Correct Complexity:
+                                                                        </span>
+                                                                        {" "}
+                                                                        {
+                                                                            tcResult.actualTimeComplexity ??
+                                                                            tcResult.correctComplexity ??
+                                                                            "Not Available"
+                                                                        }
+                                                                    </p>
+
+                                                                    <div className="border-t border-white/10 pt-4">
+                                                                        <p className="font-semibold text-white mb-2">
+                                                                            Explanation
+                                                                        </p>
+                                                                        <p className="leading-7 whitespace-pre-wrap text-gray-300">
+                                                                            {tcResult.reason}
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                )}
+                                        </>
                                     </div>
                                 )}
                             </div>
